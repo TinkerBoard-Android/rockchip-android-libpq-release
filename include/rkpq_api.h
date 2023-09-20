@@ -16,37 +16,43 @@
 //
 //////////////////////////////////////////////////////////////////////////
 //
-// Last update 2022-10-21
+// Last update on 2023-08-24
 
 #pragma once
 #ifndef __RKPQ_API_H_
 #define __RKPQ_API_H_
 
 #include <stdint.h>
+#ifdef __linux__
+    #include <cstddef>
+#endif
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-/**
- *  Definition of flags for rkpq_init()
- */
+/* flags definition for rkpq_init() */
 #define RKPQ_FLAG_DEFAULT               0x00000000
-#define RKPQ_FLAG_PERF_DETAIL           0x00000001  /* reserved */
+#define RKPQ_FLAG_PERF_DETAIL           0x00000001  /* enable logging out performance info. reserved */
 #define RKPQ_FLAG_HIGH_PERFORM          0x00000002  /* fuse some PQ modules to achive high performence */
+#define RKPQ_FLAG_HIGH_PRECISION        0x00000004  /* enlarge bit width to achive high precision. reserved */
 #define RKPQ_FLAG_CALC_MEAN_LUMA        0x00000008  /* calculate mean luma value (full-range) when processing */
 #define RKPQ_FLAG_CVT_RANGE_ONLY        0x00000010  /* convert between full and limited range only, no PQ modules to run */
+#define RKPQ_FLAG_ASYNC_MODE            0x00000020  /* flag for async processing */ /* reserved */
 
+/* const numbers definition */
+#define RKPQ_MIN_IMAGE_WIDTH            128
+#define RKPQ_MIN_IMAGE_HEIGHT           128
+#define RKPQ_MAX_IMAGE_WIDTH            16384
+#define RKPQ_MAX_IMAGE_HEIGHT           16384
 
-/**
- *  Definition of const numbers
- */
-#define RKPQ_MAX_PLANE_NUM              3   // max number of planes supported. Only support {NV24, NV12, RGBA} right now!
+#define RKPQ_MAX_PLANE_NUM              3   // max number of planes supported.
 #define RKPQ_MAX_PERFORM_NUM            32  // max number of proc performence count
 #define RKPQ_MAX_IMG_FMT_NUM            32  // max number of supported image formats
 #define RKPQ_MAX_CLR_SPC_NUM            32  // max number of supported color spaces
 #define RKPQ_MAX_PQ_MODULE_NUM          32  // max number of supported PQ modules
+
 #define RKPQ_DCI_LUT_SIZE               33  // valid DCI_Y LUT range [0:32]
 #define RKPQ_ACM_LUT_LENGTH_Y           9   // valid ACM_Y LUT range [0:8]
 #define RKPQ_ACM_LUT_LENGTH_H           65  // valid ACM_H LUT range [0:64]
@@ -55,20 +61,17 @@ extern "C"
 #define RKPQ_ZME_COEF_LENGTH            8   // valid ZME coefs range [0:7]
 
 
-/**
- * Forward declaration
- */
-typedef void* rkpq_context;
-struct _RKPQ_CSC_CFG;
-struct _RKPQ_DCI_CFG;
-struct _RKPQ_ACM_CFG;
-struct _RKPQ_SHP_CFG;
-struct _RKPQ_SR_CFG;
-struct _RKPQ_ZME_CFG;
+/* forward declaration */
+typedef void * rkpq_context;
+struct _rkpq_csc_cfg;
+struct _rkpq_dci_cfg;
+struct _rkpq_acm_cfg;
+struct _rkpq_sr_cfg;
+struct _rkpq_zme_cfg;
+struct _rkpq_shp_cfg;
+struct _rkpq_sd_cfg;
 
-/**
- * the PQ modules, use rkpq_query() to check if supported
- */
+/* the RKPQ modules, use rkpq_query() to check if supported */
 typedef enum _rkpq_module
 {
     RKPQ_MODULE_CSC,    /* Color Space Convert */
@@ -78,12 +81,11 @@ typedef enum _rkpq_module
     RKPQ_MODULE_SR,     /* Super Resolution */
     RKPQ_MODULE_ZME,    /* Zoom Manage Engine */
     // RKPQ_MODULE_3DLUT,  /* 3D LUT | TODO */
+    RKPQ_MODULE_SD,     /* reserved */
     RKPQ_MODULE_MAX,    /* the max PQ module value, please DO NOT use this item! */
 } rkpq_module;
 
-/**
- * the query commands, see rkpq_query() for more detail infos
- */
+/* the query commands, see rkpq_query() for more detail infos */
 typedef enum _rkpq_query_cmd
 {
     RKPQ_QUERY_SDK_VERSION = 0,         /* get the SDK version info */
@@ -134,9 +136,7 @@ typedef enum _rkpq_image_format
     RKPQ_IMG_FMT_RGB_MAX,       /* the max RGB format value, please DO NOT use this item! */
 } rkpq_img_fmt;
 
-/**
- * the color space supported
- */
+/* the color space supported */
 typedef enum _rkpq_color_space
 {
     RKPQ_CLR_SPC_YUV_601_LIMITED,       /* ITU-R BT.601 (Limited-range) for SDTV (720P) */
@@ -150,9 +150,7 @@ typedef enum _rkpq_color_space
     RKPQ_CLR_SPC_MAX,                   /* the max color space value, please DO NOT use this item! */
 } rkpq_clr_spc;
 
-/**
- *  the information for RKPQ_QUERY_SDK_VERSION
- */
+/* the information for RKPQ_QUERY_SDK_VERSION */
 typedef struct _rkpq_version_info
 {
     uint32_t    nVerMajor;      /* the major number */
@@ -161,9 +159,14 @@ typedef struct _rkpq_version_info
     char        sVerInfo[64];   /* the full version info string */
 } rkpq_version_info;
 
-/**
- * the information for RKPQ_QUERY_PERF_INFO
- */
+/* the information for RKPQ_QUERY_MODULES_SUPPORT */
+typedef struct _rkpq_module_info
+{
+    int32_t     aValidMods[RKPQ_MAX_PQ_MODULE_NUM]; /* see rkpq_module */
+    uint32_t    nValidModNum;                       /* number of valid PQ modules, <= RKPQ_MAX_PQ_MODULE_NUM */
+} rkpq_module_info;
+
+/* the information for RKPQ_QUERY_PERF_INFO */
 typedef struct _rkpq_perf_info
 {
     float   fTimeCostInit;      /* cost time of rkpq_init() interface */
@@ -171,18 +174,14 @@ typedef struct _rkpq_perf_info
     float   fTimeCostProcs[RKPQ_MAX_PERFORM_NUM];
 } rkpq_perf_info;
 
-/**
- * the information for RKPQ_QUERY_IMG_FMT_INPUT_SUPPORT & RKPQ_QUERY_IMG_FMT_OUTPUT_SUPPORT
- */
+/* the information for RKPQ_QUERY_IMG_FMT_INPUT_SUPPORT & RKPQ_QUERY_IMG_FMT_OUTPUT_SUPPORT */
 typedef struct _rkpq_imgfmt_info
 {
-    int32_t     aValidFmts[RKPQ_MAX_IMG_FMT_NUM];   /* see rkldc_img_fmt */
+    int32_t     aValidFmts[RKPQ_MAX_IMG_FMT_NUM];   /* see rkpq_img_fmt */
     uint32_t    nValidFmtNum;                       /* number of valid formats, <= RKPQ_MAX_IMG_FMT_NUM */
 } rkpq_imgfmt_info;
 
-/**
- * the information for RKPQ_QUERY_IMG_COLOR_SPACE_SUPPORT
- */
+/* the information for RKPQ_QUERY_IMG_COLOR_SPACE_SUPPORT */
 typedef struct _rkpq_clrspc_info
 {
     int32_t     aValidSpcs[RKPQ_MAX_CLR_SPC_NUM];   /* see rkpq_clr_spc */
@@ -214,33 +213,19 @@ typedef struct _rkpq_imgbuf_info
     uint32_t    aPlaneElems[RKPQ_MAX_PLANE_NUM];    /* [o] element number of each plane */
 } rkpq_imgbuf_info;
 
-/**
- * the information for RKPQ_QUERY_MODULES_SUPPORT
- */
-typedef struct _rkpq_module_info
-{
-    int32_t     aValidMods[RKPQ_MAX_PQ_MODULE_NUM]; /* see rkpq_module */
-    uint32_t    nValidModNum;                       /* number of valid PQ modules, <= RKPQ_MAX_PQ_MODULE_NUM */
-} rkpq_module_info;
-
-
-/**
- * init parameters
- */
-typedef struct _RKPQ_Init_Params
+/* initialization parameters */
+typedef struct _rkpq_init_params
 {
     rkpq_imgbuf_info    stSrcImgInfo;       /* [i] src image buffer info */
     rkpq_imgbuf_info    stDstImgInfo;       /* [i] dst image buffer info */
 
     // init flag
     uint32_t            nInitFlag;          /* [i] see RKPQ_FLAG_XXXX */
-} RKPQ_Init_Params;
+} rkpq_init_params;
+typedef rkpq_init_params RKPQ_Init_Params;
 
-
-/**
- * proc parameters
- */
-typedef struct _RKPQ_Proc_Params
+/* execution parameters */
+typedef struct _rkpq_proc_params
 {
     // Data information
     uint32_t            nFrameIdx;                          /* [i] image index in the video sequence */
@@ -267,23 +252,22 @@ typedef struct _RKPQ_Proc_Params
     uint32_t            nMeanLuma;                          /* [o] return the mean luma value (full-range) after rkpq_proc() */
 
     // Module configurations
-    _RKPQ_CSC_CFG       *pConfigCSC;                         /* [i] set to NULL if donot want to open this module */
-    _RKPQ_DCI_CFG       *pConfigDCI;                         /* [i] set to NULL if donot want to open this module */
-    _RKPQ_ACM_CFG       *pConfigACM;                         /* [i] set to NULL if donot want to open this module */
-    _RKPQ_SHP_CFG       *pConfigSHP;                         /* [i] set to NULL if donot want to open this module */
-    _RKPQ_SR_CFG        *pConfigSR;                          /* [i] set to NULL if donot want to open this module */
-    _RKPQ_ZME_CFG       *pConfigZME;                         /* [i] set to NULL if donot want to open this module */
+    _rkpq_csc_cfg       *pConfigCSC;                        /* [i] set to NULL if donot want to open this module */
+    _rkpq_dci_cfg       *pConfigDCI;                        /* [i] set to NULL if donot want to open this module */
+    _rkpq_acm_cfg       *pConfigACM;                        /* [i] set to NULL if donot want to open this module */
+    _rkpq_shp_cfg       *pConfigSHP;                        /* [i] set to NULL if donot want to open this module */
+    _rkpq_sr_cfg        *pConfigSR;                         /* [i] set to NULL if donot want to open this module */
+    _rkpq_zme_cfg       *pConfigZME;                        /* [i] set to NULL if donot want to open this module */
+    _rkpq_sd_cfg        *pConfigSD;                         /* [i] set to NULL if donot want to open this module */
     // TODO: add new module here
-
-} RKPQ_Proc_Params;
-
-
+} rkpq_proc_params;
+typedef rkpq_proc_params RKPQ_Proc_Params;
 
 /**
- * the configurations for PQ modules
+ * the configurations for PQ modules below
  */
 /* CSC configuration */
-typedef struct _RKPQ_CSC_CFG
+typedef struct _rkpq_csc_cfg
 {
     // M4_BOOL_DESC("bEnableCSC", "1")
     bool        bEnableCSC;
@@ -309,11 +293,12 @@ typedef struct _RKPQ_CSC_CFG
     // M4_NUMBER_DESC("nBOffset", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
     uint32_t    nBOffset;
 
-    void setDefault();
-} RKPQ_CSC_CFG;
+    // void setDefault();
+} rkpq_csc_cfg;
+typedef rkpq_csc_cfg RKPQ_CSC_CFG;
 
 /* DCI configuration */
-typedef struct _RKPQ_DCI_CFG
+typedef struct _rkpq_dci_cfg
 {
     // M4_BOOL_DESC("bEnableDCI", "1")
     bool        bEnableDCI;
@@ -336,38 +321,39 @@ typedef struct _RKPQ_DCI_CFG
     uint32_t    nContrastDark;          /* Range: [0, 511], default: 256. */
     uint32_t    nContrastLight;         /* Range: [0, 511], default: 256. */
 
-    void setDefault();
-} RKPQ_DCI_CFG;
+    // void setDefault();
+} rkpq_dci_cfg;
+typedef rkpq_dci_cfg RKPQ_DCI_CFG;
 
 /* ACM configuration */
-typedef struct _RKPQ_ACM_CFG
+typedef struct _rkpq_acm_cfg
 {
     // M4_BOOL_DESC("bEnableACM", "1")
     bool        bEnableACM;
 
-    // M4_ARRAY_MARK_DESC("aTableDeltaYbyH", "u8", M4_SIZE(1,65),  M4_RANGE(0, 255), "[128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableDeltaYbyH[RKPQ_ACM_LUT_LENGTH_H];
-    // M4_ARRAY_MARK_DESC("aTableDeltaHbyH", "u8", M4_SIZE(1,65),  M4_RANGE(0, 127), "[64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableDeltaHbyH[RKPQ_ACM_LUT_LENGTH_H];
-    // M4_ARRAY_MARK_DESC("aTableDeltaSbyH", "u8", M4_SIZE(1,65),  M4_RANGE(0, 255), "[128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableDeltaSbyH[RKPQ_ACM_LUT_LENGTH_H];
-    // M4_ARRAY_MARK_DESC("aTableGainYbyY", "u8", M4_SIZE(1,9),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainYbyY[RKPQ_ACM_LUT_LENGTH_Y];
-    // M4_ARRAY_MARK_DESC("aTableGainHbyY", "u8", M4_SIZE(1,9),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainHbyY[RKPQ_ACM_LUT_LENGTH_Y];
-    // M4_ARRAY_MARK_DESC("aTableGainSbyY", "u8", M4_SIZE(1,9),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainSbyY[RKPQ_ACM_LUT_LENGTH_Y];
-    // M4_ARRAY_MARK_DESC("aTableGainYbyS", "u8", M4_SIZE(1,13),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainYbyS[RKPQ_ACM_LUT_LENGTH_S];
-    // M4_ARRAY_MARK_DESC("aTableGainHbyS", "u8", M4_SIZE(1,13),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainHbyS[RKPQ_ACM_LUT_LENGTH_S];
-    // M4_ARRAY_MARK_DESC("aTableGainSbyS", "u8", M4_SIZE(1,13),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainSbyS[RKPQ_ACM_LUT_LENGTH_S];
-    // M4_NUMBER_DESC("nLumGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
+    // M4_ARRAY_MARK_DESC("aTableDeltaYbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-255, 255), "[128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int16_t     aTableDeltaYbyH[RKPQ_ACM_LUT_LENGTH_H];
+    // M4_ARRAY_MARK_DESC("aTableDeltaHbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-255, 255), "[64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int16_t     aTableDeltaSbyH[RKPQ_ACM_LUT_LENGTH_H];
+    // M4_ARRAY_MARK_DESC("aTableDeltaSbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-64, 64), "[128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int16_t     aTableDeltaHbyH[RKPQ_ACM_LUT_LENGTH_H];
+    // M4_ARRAY_MARK_DESC("aTableGainYbyY", "u8", M4_SIZE(65,9),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int8_t      aTableGainYbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
+    // M4_ARRAY_MARK_DESC("aTableGainHbyY", "u8", M4_SIZE(65,9),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int8_t      aTableGainSbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
+    // M4_ARRAY_MARK_DESC("aTableGainSbyY", "u8", M4_SIZE(65,9),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int8_t      aTableGainHbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
+    // M4_ARRAY_MARK_DESC("aTableGainYbyS", "u8", M4_SIZE(65,13),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int8_t      aTableGainYbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
+    // M4_ARRAY_MARK_DESC("aTableGainHbyS", "u8", M4_SIZE(65,13),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int8_t      aTableGainSbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
+    // M4_ARRAY_MARK_DESC("aTableGainSbyS", "u8", M4_SIZE(65,13),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int8_t      aTableGainHbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
+    // M4_NUMBER_DESC("nLumGain", "u32", M4_RANGE(0,1023), "256", M4_DIGIT(0))
     uint32_t    nLumGain;
-    // M4_NUMBER_DESC("nHueGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
+    // M4_NUMBER_DESC("nHueGain", "u32", M4_RANGE(0,1023), "256", M4_DIGIT(0))
     uint32_t    nHueGain;
-    // M4_NUMBER_DESC("nSatGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
+    // M4_NUMBER_DESC("nSatGain", "u32", M4_RANGE(0,1023), "256", M4_DIGIT(0))
     uint32_t    nSatGain;
 
     /* only for env vars below: */
@@ -377,11 +363,76 @@ typedef struct _RKPQ_ACM_CFG
     uint32_t    nHueSkin;           /* Range: [0, 511], default: 256. */
     uint32_t    nSaturation;        /* Range: [0, 511], default: 256. */
 
-    void setDefault();
-} RKPQ_ACM_CFG;
+    // void setDefault();
+} rkpq_acm_cfg;
+typedef rkpq_acm_cfg RKPQ_ACM_CFG;
+
+/* SR configuration */
+typedef struct _rkpq_sr_cfg
+{
+    // M4_BOOL_DESC("bEnableSR", "1")
+    bool        bEnableSR;
+
+    /* dir filter & interp */
+    // M4_BOOL_DESC("bEnableDirFilter", "1")
+    bool        bEnableDirFilter;
+    // M4_NUMBER_DESC("nEdgeThreshold", "u32", M4_RANGE(0,255), "30", M4_DIGIT(0))
+    uint32_t    nEdgeThreshold;
+    // M4_NUMBER_DESC("nSinglePixelRetain", "u32", M4_RANGE(5,20), "10", M4_DIGIT(0))
+    uint32_t    nSinglePixelRetain;
+    // M4_NUMBER_DESC("nSinglePixelAband", "u32", M4_RANGE(180,220), "200", M4_DIGIT(0))
+    uint32_t    nSinglePixelAband;      /* not work, Reserved */
+    // M4_NUMBER_DESC("nMinNeighborCandNum", "u32", M4_RANGE(1,5), "3", M4_DIGIT(0))
+    uint32_t    nMinNeighborCandNum;
+    // M4_NUMBER_DESC("nMinMainDirPercent", "u32", M4_RANGE(0,255), "128", M4_DIGIT(0))
+    uint32_t    nMinMainDirPercent;
+
+    /* RKNN-based SR */
+    // M4_BOOL_DESC("bEnableRknnSR", "1")
+    bool        bEnableRknnSR;
+    // M4_BOOL_DESC("bEnableUsm", "1")
+    bool        bEnableUsm;
+    // M4_NUMBER_DESC("nUsmGain", "u32", M4_RANGE(0,255), "64", M4_DIGIT(0))
+    uint32_t    nUsmGain;
+    // M4_NUMBER_DESC("nUsmCtrlOver", "u32", M4_RANGE(0,255), "32", M4_DIGIT(0))
+    uint32_t    nUsmCtrlOver;
+    // M4_NUMBER_DESC("nUsmCtrlUnder", "u32", M4_RANGE(0,255), "32", M4_DIGIT(0))
+    uint32_t    nUsmCtrlUnder;
+    // M4_NUMBER_DESC("nColorStrength", "u32", M4_RANGE(0,256), "128", M4_DIGIT(0))
+    uint32_t    nColorStrength;
+    // M4_NUMBER_DESC("nEdgeStrength", "u32", M4_RANGE(0,256), "128", M4_DIGIT(0))
+    uint32_t    nEdgeStrength;
+
+    /* for future use */
+    uint32_t    aReservedData[20];
+
+    // void setDefault();
+} rkpq_sr_cfg;
+typedef rkpq_sr_cfg RKPQ_SR_CFG;
+
+/* ZME configuration */
+typedef struct _rkpq_zme_cfg
+{
+    // M4_BOOL_DESC("bEnableSR", "1")
+    bool        bEnableZME;
+
+    // M4_BOOL_DESC("bEnableDeringing", "1")
+    bool        bEnableDeringing;
+
+    // M4_ARRAY_MARK_DESC("aVerCoefs", "s16", M4_SIZE(1, 8), M4_RANGE(0, 512), "[-8, -20, 404, 180, -52, 8, 0, 0]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int16_t     aVerCoefs[RKPQ_ZME_COEF_LENGTH];
+    // M4_ARRAY_MARK_DESC("aHorCoefs", "s16", M4_SIZE(1, 8), M4_RANGE(0, 512), "[4, -8, -20, 400, 180, -56, 12, 0]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    int16_t     aHorCoefs[RKPQ_ZME_COEF_LENGTH];
+
+    /* for future use */
+    uint32_t    aReservedData[23];
+
+    // void setDefault();
+} rkpq_zme_cfg;
+typedef rkpq_zme_cfg RKPQ_ZME_CFG;
 
 /* Sharp configuration */
-typedef struct _RKPQ_SHP_CFG
+typedef struct _rkpq_shp_cfg
 {
     // M4_BOOL_DESC("bEnableSHP", "1")
     bool        bEnableSHP;
@@ -420,109 +471,58 @@ typedef struct _RKPQ_SHP_CFG
     // M4_ARRAY_MARK_DESC("aLimitCtrlRatio", "u16", M4_SIZE(1,4),  M4_RANGE(0, 512), "[128,128,128,128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
     uint16_t    aLimitCtrlRatio[RKPQ_SHP_PEAKING_BAND_NUM];
 
-    void setDefault();
-} RKPQ_SHP_CFG;
+    // void setDefault();
+} rkpq_shp_cfg;
+typedef rkpq_shp_cfg RKPQ_SHP_CFG;
 
-/* SR configuration */
-typedef struct _RKPQ_SR_CFG
+/* SD configuration */
+typedef struct _rkpq_sd_cfg
 {
-    // M4_BOOL_DESC("bEnableSR", "1")
-    bool        bEnableSR;
+    uint32_t    bEnableSD;
+    uint32_t    bEnableAISD;    // default: 1
 
-    /* dir filter & interp */
-    // M4_BOOL_DESC("bEnableDirFilter", "1")
-    bool        bEnableDirFilter;
-    // M4_NUMBER_DESC("nEdgeThreshold", "u32", M4_RANGE(0,255), "30", M4_DIGIT(0))
-    uint32_t    nEdgeThreshold;
-    // M4_NUMBER_DESC("nSinglePixelRetain", "u32", M4_RANGE(5,20), "10", M4_DIGIT(0))
-    uint32_t    nSinglePixelRetain;
-    // M4_NUMBER_DESC("nSinglePixelAband", "u32", M4_RANGE(180,220), "200", M4_DIGIT(0))
-    uint32_t    nSinglePixelAband;      /* not work, Reserved */
-    // M4_NUMBER_DESC("nMinNeighborCandNum", "u32", M4_RANGE(1,5), "3", M4_DIGIT(0))
-    uint32_t    nMinNeighborCandNum;
-    // M4_NUMBER_DESC("nMinMainDirPercent", "u32", M4_RANGE(0,255), "128", M4_DIGIT(0))
-    uint32_t    nMinMainDirPercent;
-
-    /* RKNN-based SR */
-    // M4_BOOL_DESC("bEnableRknnSR", "1")
-    bool        bEnableRknnSR;
-    // M4_BOOL_DESC("bEnableUsm", "1")
-    bool        bEnableUsm;
-    // M4_NUMBER_DESC("nUsmGain", "u32", M4_RANGE(0,255), "128", M4_DIGIT(0))
-    uint32_t    nUsmGain;
-    // M4_NUMBER_DESC("nUsmCtrlOver", "u32", M4_RANGE(0,255), "128", M4_DIGIT(0))
-    uint32_t    nUsmCtrlOver;
-    // M4_NUMBER_DESC("nUsmCtrlUnder", "u32", M4_RANGE(0,255), "128", M4_DIGIT(0))
-    uint32_t    nUsmCtrlUnder;
-    // M4_NUMBER_DESC("nColorStrength", "u32", M4_RANGE(0,256), "128", M4_DIGIT(0))
-    uint32_t    nColorStrength;
-    // M4_NUMBER_DESC("nEdgeStrength", "u32", M4_RANGE(0,256), "128", M4_DIGIT(0))
-    uint32_t    nEdgeStrength;
-
-    /* for future use */
-    uint32_t    aReservedData[20];
-
-    void setDefault();
-} RKPQ_SR_CFG;
-
-/* Scaler configuration */
-typedef struct _RKPQ_ZME_CFG
-{
-    // M4_BOOL_DESC("bEnableSR", "1")
-    bool        bEnableZME;
-
-    // M4_BOOL_DESC("bEnableDeringing", "1")
-    bool        bEnableDeringing;
-
-    // M4_ARRAY_MARK_DESC("aVerCoefs", "s16", M4_SIZE(1, 8), M4_RANGE(0, 512), "[-8, -20, 404, 180, -52, 8, 0, 0]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int16_t     aVerCoefs[RKPQ_ZME_COEF_LENGTH];
-    // M4_ARRAY_MARK_DESC("aHorCoefs", "s16", M4_SIZE(1, 8), M4_RANGE(0, 512), "[4, -8, -20, 400, 180, -56, 12, 0]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int16_t     aHorCoefs[RKPQ_ZME_COEF_LENGTH];
-
-    /* for future use */
-    uint32_t    aReservedData[23];
-
-    void setDefault();
-} RKPQ_ZME_CFG;
+    uint32_t    aReservedData[14];
+} rkpq_sd_cfg;
+typedef rkpq_sd_cfg RKPQ_SD_CFG;
 
 
 /**
  * @Function: rkpq_init()
  * @Descrptn: rkpq_context initialization, create a rkpq_context instance.
  * @Params:
- *      rkpq_context *pContext - the pq handle of context
- *      RKPQ_Init_Params *pInitParam - the API initialize parameters
+ *      rkpq_context *pCtxPtr - a pointer of the pq handle of context
+ *      rkpq_init_params *pInitParam - a pointer of the API initialization parameters
  * @Return: error code, 0 indicates everything is ok.
  */
-int rkpq_init(rkpq_context *pContext, RKPQ_Init_Params *pInitParam);
+int rkpq_init(rkpq_context *pCtxPtr, rkpq_init_params *pInitParam);
 
 /**
  * @Function: rkpq_proc()
- * @Descrptn: call a rkpq_context instance to execute.
+ * @Descrptn: call a rkpq_context instance to execute RKPQ
  * @Params:
- *      rkpq_context context - the pq handle of context
- *      RKPQ_API_Params pProcParam - the API execute parameters
+ *      rkpq_context ctx - the pq handle of context
+ *      rkpq_proc_params *pProcParam - a pointer of the API execution parameters
  * @Return: error code, 0 indicates everything is ok.
  */
-int rkpq_proc(rkpq_context context, RKPQ_Proc_Params *pProcParam);
+int rkpq_proc(rkpq_context ctx, rkpq_proc_params *pProcParam);
 
 /**
  * @Function: rkpq_deinit()
  * @Descrptn: release rkpq_context resource created by rkpq_init().
  * @Params:
- *      rkpq_context context - the pq handle of context
+ *      rkpq_context ctx - the pq handle of context
  * @Return: error code, 0 indicates everything is ok.
  */
-int rkpq_deinit(rkpq_context context);
+int rkpq_deinit(rkpq_context ctx);
 
 /**
  * @Function: rkpq_query()
  * @Descrptn: query the information about image, buffer or others.
  * @Params:
- *      rkpq_context context - the pq handle of context
+ *      rkpq_context ctx - the pq handle of context
  *      rkpq_query_cmd cmd - the query command, see rkpq_query_cmd
  *      size_t size - the buffer size of retuned information
- *      void* info - the buffer pointer of retuned information value
+ *      void *info - the buffer pointer of retuned information value
  * @Return: error code, 0 indicates everything is ok.
  * @Detail: the detail explanation of the arguments lists below:
  *  |       Query Command               |   Need A Context  |   Return Type     |
@@ -541,26 +541,46 @@ int rkpq_deinit(rkpq_context context);
  *  | RKPQ_QUERY_MODULES_SUPPORT        |       YES         | rkpq_module_info  |
  *  | RKPQ_QUERY_3DLUT_AI_TABLE         |       YES         | uint16_t[14739]   |
  */
-int rkpq_query(rkpq_context context, rkpq_query_cmd cmd, size_t size, void* info);
-
-/**
- * @Function: rkpq_set_default_cfg()
- * @Descrptn: set the module configurations to default values.
- * @Params:
- *      rkpq_context context - the pq handle of context
- *      RKPQ_API_Params pProcParam - the API execute parameters
- * @Return: error code, 0 indicates everything is ok.
- */
-int rkpq_set_default_cfg(RKPQ_Proc_Params *pProcParam);
+int rkpq_query(rkpq_context ctx, rkpq_query_cmd cmd, size_t size, void *info);
 
 /**
  * @Function: rkpq_set_loglevel()
- * @Descrptn: set the log level.
+ * @Descrptn: set the log level for a pq context
  * @Params:
- *      int logLevel - the log level, valid range: [0, 4]
+ *      rkpq_context ctx - the pq handle of context
+ *      int logLevel - the log level, valid range: {0-OFF, 1-FATAL, 2-ERROR, 3-WARNING, 4-INFO}
  * @Return: error code, 0 indicates everything is ok.
  */
-int rkpq_set_loglevel(int logLevel);
+int rkpq_set_loglevel(rkpq_context ctx, int logLevel);
+
+/**
+ * @Function: rkpq_set_cache_path()
+ * @Descrptn: set the cache data path, for fast initilization, RKNN model etc.
+ * @Params:
+ *      rkpq_context ctx - the pq handle of context
+ *      const char *pPath - the folder path
+ * @Return: error code, 0 indicates everything is ok.
+ */
+int rkpq_set_cache_path(rkpq_context ctx, const char *pPath);
+
+/**
+ * @Function: rkpq_set_default_cfg()
+ * @Descrptn: set a specified module configuration to default values.
+ * @Params:
+ *      void *pModuleConfig - the target configuration of the specified module
+ *      rkpq_module module - the specified module
+ * @Return: error code, 0 indicates everything is ok.
+ */
+int rkpq_set_default_cfg(void *pModuleConfig, rkpq_module module);
+
+/**
+ * @Function: rkpq_set_default_cfgs()
+ * @Descrptn: set all the module configurations to default values if the pointers in rkpq_init_params are valid.
+ * @Params:
+ *      rkpq_proc_params *pProcParam - a pointer of the API execution parameters
+ * @Return: error code, 0 indicates everything is ok.
+ */
+int rkpq_set_default_cfgs(rkpq_proc_params *pProcParam);
 
 
 #ifdef __cplusplus
