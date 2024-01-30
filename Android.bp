@@ -1,4 +1,22 @@
 cc_prebuilt_library {
+    name: "librkhwpq",
+    compile_multilib: "both",
+    multilib: {
+        lib64: {
+            srcs: ["lib/arm64/librkhwpq.so"],
+        },
+        lib32: {
+            srcs: ["lib/arm/librkhwpq.so"],
+        },
+    },
+    strip: {
+        none: true,
+    },
+    check_elf_files: false,
+    vendor: true,
+}
+
+cc_prebuilt_library {
     name: "librkswpq",
     compile_multilib: "both",
     multilib: {
@@ -32,6 +50,7 @@ cc_prebuilt_library {
     },
     shared_libs: [
         "librkswpq",
+        "librkhwpq",
     ],
     strip: {
         none: true,

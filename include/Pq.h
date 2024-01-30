@@ -24,6 +24,7 @@ namespace android {
 class Pq {
 public:
   static Pq* Get() { return GetInstance(); }
+  Pq();
   ~Pq();
   Pq(const Pq&)=delete;
   Pq& operator=(const Pq&)=delete;
@@ -38,15 +39,20 @@ public:
   int Run(const PqContext &ctx);
   // Run and get FinishFence
   int RunAsync(const PqContext &ctx, int *outFence);
-  // Get dst format
-  int GetDstFormat();
-  // Get dst color space
-  int GetDstColorSpace();
   // Deinit pq
   int DeInit();
+  // Init pq
+  int Init(const char *version_str);
+  // Set hwpq src-image info
+  int SetHwPqSrcImage(const HwPqImageInfo &src, HwPqImageInfo &dst, bool *needAllocNewBuffer);
+  // Set hwpq dst-image info
+  int SetHwPqDstImage(const HwPqImageInfo &dst);
+  // RunHwPq
+  int RunHwPq();
+  // RunHwPq and get FinishFence
+  int RunHwPqAsync(int *outFence);
 
 private:
-  Pq();
   int Init();
   static Pq* GetInstance(){
     static Pq pq;
@@ -55,18 +61,24 @@ private:
     else
       return &pq;
   }
-
   // Verify dlss context
   int VerifyCtx(const PqContext &ctx, const PqStage stage);
   // Verify src info
   int VerifySrcInfo(PqContext &ctx, const PqImageInfo &src);
   // Verify dst info
   int VerifyDstInfo(PqContext &ctx, const PqImageInfo &dst);
+  // Verify hwpq src info
+  int VerifyHwPqSrcInfo(PqContext &ctx, const HwPqImageInfo &src);
+  // Verify hwpq dst info
+  int VerifyHwPqDstInfo(PqContext &ctx, const HwPqImageInfo &dst);
+  // Query pq info
+  int Query(const HwPqImageInfo &src, HwPqImageInfo &dst, bool *needAllocNewBuffer);
   // Dump Ctx info
   int DumpCtx(const PqContext &ctx);
-  PqError bInitState_ = PqError::PqUnInit;
+  PqError bInitState_;
   PqVersion mVersion_;
   PqBackend mPqBackend_;
+  PqContext mPqContext_;
   mutable pthread_mutex_t mLock_;
 };
 } //namespace android

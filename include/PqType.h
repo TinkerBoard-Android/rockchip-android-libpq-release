@@ -16,17 +16,18 @@
 #pragma once
 
 #include "autofd.h"
+#include "rkhwpq_api.h"
 #include <stdint.h>
 #include <utils/Trace.h>
 #include <cutils/properties.h>
 #include <time.h>
-#include "rkpq_api.h"
 
 namespace android {
 
 #define PQ_MAGIC 0x83991906
-#define PQ_VERSION_NAME "vendor.tvinput.pq.version"
-#define PQ_DEBUG_NAME "vendor.tvinput.pq.log"
+#define PQ_VERSION "Pq-1.2.27"
+#define PQ_VERSION_NAME "vendor.tvinput.rkpq.version"
+#define PQ_DEBUG_NAME "vendor.tvinput.rkpq.log"
 
 #define PQ_ALOGE(x, ...)  \
     ALOGE("%s,line=%d " x ,__FUNCTION__,__LINE__, ##__VA_ARGS__)
@@ -39,15 +40,6 @@ namespace android {
 
 #define PQ_ALOGD_IF(x, ...)  \
     ALOGD_IF(PqLogLevel(), "%s,line=%d " x ,__FUNCTION__,__LINE__, ##__VA_ARGS__)
-
-#define YUV_ALIGN 2
-#define RGB_ALIGN 1
-
-#define IS_ALIGN(val,align)    (((val)&(align-1))==0)
-#ifndef ALIGN
-#define ALIGN( value, base ) (((value) + ((base) - 1)) & ~((base) - 1))
-#endif
-#define ALIGN_DOWN( value, base)	(value & (~(base-1)) )
 
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 
@@ -78,7 +70,7 @@ enum PqInitState {
 };
 
 enum PqBufferMask {
-    NONE = 0,
+    PQ_BUFFER_NONE = 0,
     PQ_AFBC_FORMATE = 1 << 1
 };
 
@@ -126,6 +118,7 @@ public:
   int iHeight_;
   int iFormat_;
   int iStride_;
+  int iHeightStride_;
   uint64_t uBufferId_;
   uint64_t uDataSpace_;
   uint64_t uBufferMask_;
@@ -137,6 +130,7 @@ public:
     iHeight_ = rhs.iHeight_;
     iFormat_ = rhs.iFormat_;
     iStride_ = rhs.iStride_;
+    iHeightStride_ = rhs.iHeightStride_;
     uBufferId_ = rhs.uBufferId_;
     uDataSpace_ =  rhs.uDataSpace_;
     uBufferMask_ =  rhs.uBufferMask_;
@@ -149,6 +143,7 @@ public:
     iHeight_ = rhs.iHeight_;
     iFormat_ = rhs.iFormat_;
     iStride_ = rhs.iStride_;
+    iHeightStride_ = rhs.iHeightStride_;
     uBufferId_ = rhs.uBufferId_;
     uDataSpace_ =  rhs.uDataSpace_;
     uBufferMask_ =  rhs.uBufferMask_;
@@ -185,6 +180,36 @@ public:
   };
 };
 
+class HwPqImageInfo{
+public:
+  PqBufferInfo mBufferInfo_;
+  PqRect mCrop_;
+  UniqueFd mAcquireFence_;
+  bool mValid;
+  void * mVirtualAddress_;
+  rk_hwpq_reg * mRkHwpqReg_;
+  bool mNeedAllocNewBuffer_;
+  HwPqImageInfo() = default;
+  HwPqImageInfo(const HwPqImageInfo& rhs){
+    mBufferInfo_ = rhs.mBufferInfo_;
+    mCrop_ = rhs.mCrop_;
+    mAcquireFence_ = rhs.mAcquireFence_.Dup();
+    mVirtualAddress_ = rhs.mVirtualAddress_;
+    mRkHwpqReg_ = rhs.mRkHwpqReg_;
+    mNeedAllocNewBuffer_ = rhs.mNeedAllocNewBuffer_;
+  };
+
+  HwPqImageInfo& operator=(const HwPqImageInfo& rhs){
+    mBufferInfo_ = rhs.mBufferInfo_;
+    mCrop_ = rhs.mCrop_;
+    mAcquireFence_ = rhs.mAcquireFence_.Dup();
+    mVirtualAddress_ = rhs.mVirtualAddress_;
+    mRkHwpqReg_ = rhs.mRkHwpqReg_;
+    mNeedAllocNewBuffer_ = rhs.mNeedAllocNewBuffer_;
+    return *this;
+  };
+};
+
 class PqContext {
 public:
   int mMagic_;
@@ -192,6 +217,8 @@ public:
   PqStage mStage_;
   PqImageInfo mSrc_;
   PqImageInfo mDst_;
+  HwPqImageInfo mHwPqSrc_;
+  HwPqImageInfo mHwPqDst_;
   float mEnhancementRate_;
 };
 
@@ -202,6 +229,8 @@ public:
   PqStage mStage_;
   PqImageInfo mSrc_;
   PqImageInfo mDst_;
+  HwPqImageInfo mHwPqSrc_;
+  HwPqImageInfo mHwPqDst_;
   int iFenceTimeline_;
   UniqueFd ufCurrentFinishFence_;
 
@@ -211,6 +240,8 @@ public:
     mStage_(ac.mStage_),
     mSrc_(ac.mSrc_),
     mDst_(ac.mDst_),
+    mHwPqSrc_(ac.mHwPqSrc_),
+    mHwPqDst_(ac.mHwPqDst_),
     iFenceTimeline_(0) {};
 };
 

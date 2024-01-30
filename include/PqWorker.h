@@ -19,9 +19,6 @@
 #include "Buffer.h"
 #include "BufferQueue.h"
 #include "PqType.h"
-#include "rkpq_api.h"
-#include "j2s.h"
-#include "cJSON_Utils.h"
 #include "hardware/hardware_rockchip.h"
 #include <RgaUtils.h>
 
@@ -48,7 +45,6 @@ class PqWorker : public Worker {
   int ConvertByRga(std::shared_ptr<PqBackendContext> abCtx);
   int SignalFinishFence(std::shared_ptr<PqBackendContext> abCtx);
   int PqProcess(std::shared_ptr<PqBackendContext> abCtx);
-  void updateRKPQProcParams(RKPQ_Proc_Params* params); 
   private:
   std::queue<std::shared_ptr<PqBackendContext>> abCtxQueue_;
   char cFenceName_[50];

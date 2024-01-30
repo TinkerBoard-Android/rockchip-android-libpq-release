@@ -16,7 +16,7 @@
 //
 //////////////////////////////////////////////////////////////////////////
 //
-// Last update on 2023-08-24
+// Last update on 2023-08-23
 
 #pragma once
 #ifndef __RKPQ_API_H_
@@ -331,29 +331,29 @@ typedef struct _rkpq_acm_cfg
     // M4_BOOL_DESC("bEnableACM", "1")
     bool        bEnableACM;
 
-    // M4_ARRAY_MARK_DESC("aTableDeltaYbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-255, 255), "[128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    // M4_ARRAY_MARK_DESC("aTableDeltaYbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-256, 256), "[128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
     int16_t     aTableDeltaYbyH[RKPQ_ACM_LUT_LENGTH_H];
-    // M4_ARRAY_MARK_DESC("aTableDeltaHbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-255, 255), "[64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    // M4_ARRAY_MARK_DESC("aTableDeltaHbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-256, 256), "[64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
     int16_t     aTableDeltaSbyH[RKPQ_ACM_LUT_LENGTH_H];
-    // M4_ARRAY_MARK_DESC("aTableDeltaSbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-64, 64), "[128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    // M4_ARRAY_MARK_DESC("aTableDeltaSbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-128, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
     int16_t     aTableDeltaHbyH[RKPQ_ACM_LUT_LENGTH_H];
-    // M4_ARRAY_MARK_DESC("aTableGainYbyY", "u8", M4_SIZE(65,9),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int8_t      aTableGainYbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
-    // M4_ARRAY_MARK_DESC("aTableGainHbyY", "u8", M4_SIZE(65,9),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int8_t      aTableGainSbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
-    // M4_ARRAY_MARK_DESC("aTableGainSbyY", "u8", M4_SIZE(65,9),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int8_t      aTableGainHbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
-    // M4_ARRAY_MARK_DESC("aTableGainYbyS", "u8", M4_SIZE(65,13),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int8_t      aTableGainYbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
-    // M4_ARRAY_MARK_DESC("aTableGainHbyS", "u8", M4_SIZE(65,13),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int8_t      aTableGainSbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
-    // M4_ARRAY_MARK_DESC("aTableGainSbyS", "u8", M4_SIZE(65,13),  M4_RANGE(-127, 127), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int8_t      aTableGainHbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
-    // M4_NUMBER_DESC("nLumGain", "u32", M4_RANGE(0,1023), "256", M4_DIGIT(0))
+    // M4_ARRAY_MARK_DESC("aTableGainYbyY", "u8", M4_SIZE(65,9),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    uint8_t     aTableGainYbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
+    // M4_ARRAY_MARK_DESC("aTableGainHbyY", "u8", M4_SIZE(65,9),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    uint8_t     aTableGainSbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
+    // M4_ARRAY_MARK_DESC("aTableGainSbyY", "u8", M4_SIZE(65,9),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    uint8_t     aTableGainHbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
+    // M4_ARRAY_MARK_DESC("aTableGainYbyS", "u8", M4_SIZE(65,13),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    uint8_t     aTableGainYbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
+    // M4_ARRAY_MARK_DESC("aTableGainHbyS", "u8", M4_SIZE(65,13),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    uint8_t     aTableGainSbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
+    // M4_ARRAY_MARK_DESC("aTableGainSbyS", "u8", M4_SIZE(65,13),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
+    uint8_t     aTableGainHbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
+    // M4_NUMBER_DESC("nLumGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
     uint32_t    nLumGain;
-    // M4_NUMBER_DESC("nHueGain", "u32", M4_RANGE(0,1023), "256", M4_DIGIT(0))
+    // M4_NUMBER_DESC("nHueGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
     uint32_t    nHueGain;
-    // M4_NUMBER_DESC("nSatGain", "u32", M4_RANGE(0,1023), "256", M4_DIGIT(0))
+    // M4_NUMBER_DESC("nSatGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
     uint32_t    nSatGain;
 
     /* only for env vars below: */
