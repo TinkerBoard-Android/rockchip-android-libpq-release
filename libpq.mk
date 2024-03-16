@@ -6,5 +6,10 @@ PRODUCT_PACKAGES += \
         pq_init \
         rkpq_tool_server \
 
+ifneq (,$(filter rk3576, $(strip $(TARGET_BOARD_PLATFORM))))
+    PRODUCT_PACKAGES += \
+        libvdpp
+endif
+
 # SELinux配置
 BOARD_SEPOLICY_DIRS += hardware/rockchip/libpq/pq_init/sepolicy
