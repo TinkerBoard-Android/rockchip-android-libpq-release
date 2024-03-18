@@ -16,7 +16,7 @@
 //
 //////////////////////////////////////////////////////////////////////////
 //
-// Last update on 2023-08-23
+// Last update on 2023-09-01
 
 #pragma once
 #ifndef __RKPQ_API_H_
@@ -269,219 +269,142 @@ typedef rkpq_proc_params RKPQ_Proc_Params;
 /* CSC configuration */
 typedef struct _rkpq_csc_cfg
 {
-    // M4_BOOL_DESC("bEnableCSC", "1")
-    bool        bEnableCSC;
+    bool        bEnableCSC;     // [0, (1)]
 
-    // M4_NUMBER_DESC("nBrightness", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nBrightness;
-    // M4_NUMBER_DESC("nHue", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nHue;
-    // M4_NUMBER_DESC("nContrast", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nContrast;
-    // M4_NUMBER_DESC("nSaturation", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nSaturation;
-    // M4_NUMBER_DESC("nRGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nRGain;
-    // M4_NUMBER_DESC("nGGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nGGain;
-    // M4_NUMBER_DESC("nBGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nBGain;
-    // M4_NUMBER_DESC("nROffset", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nROffset;
-    // M4_NUMBER_DESC("nGOffset", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nGOffset;
-    // M4_NUMBER_DESC("nBOffset", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nBOffset;
-
-    // void setDefault();
+    uint32_t    nBrightness;    // [0, (256), 511]
+    uint32_t    nHue;           // [0, (256), 511]
+    uint32_t    nContrast;      // [0, (256), 511]
+    uint32_t    nSaturation;    // [0, (256), 511]
+    uint32_t    nRGain;         // [0, (256), 511]
+    uint32_t    nGGain;         // [0, (256), 511]
+    uint32_t    nBGain;         // [0, (256), 511]
+    uint32_t    nROffset;       // [0, (256), 511]
+    uint32_t    nGOffset;       // [0, (256), 511]
+    uint32_t    nBOffset;       // [0, (256), 511]
 } rkpq_csc_cfg;
 typedef rkpq_csc_cfg RKPQ_CSC_CFG;
 
 /* DCI configuration */
 typedef struct _rkpq_dci_cfg
 {
-    // M4_BOOL_DESC("bEnableDCI", "1")
-    bool        bEnableDCI;
+    bool        bEnableDCI;                         // [0, (1)]
 
-    // M4_ARRAY_MARK_DESC("aWgtCoefLow", "u16", M4_SIZE(1,33),  M4_RANGE(0, 1024), "[0,54,109,163,217,265,312,359,406,444,481,519,556,587,618,648,679,708,738,767,796,819,842,864,887,903,918,934,949,959,969,979,989]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aWgtCoefLow[RKPQ_DCI_LUT_SIZE];
-    // M4_ARRAY_MARK_DESC("aWgtCoefMid", "u16", M4_SIZE(1,33),  M4_RANGE(0, 1024), "[0,20,40,60,80,112,145,178,211,269,327,384,442,490,538,582,626,663,701,738,775,798,821,843,866,885,905,924,943,963,983,1003,1023]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aWgtCoefMid[RKPQ_DCI_LUT_SIZE];
-    // M4_ARRAY_MARK_DESC("aWgtCoefHigh", "u16", M4_SIZE(1,33),  M4_RANGE(0, 1024), "[0,9,17,26,35,57,80,102,125,151,178,205,232,261,289,318,346,379,412,445,478,508,538,571,607,643,685,733,793,856,916,970,1023]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aWgtCoefHigh[RKPQ_DCI_LUT_SIZE];
-    // M4_ARRAY_MARK_DESC("aWeightLow", "u16", M4_SIZE(1,32),  M4_RANGE(0, 32), "[16, 16, 16, 16, 14, 12, 10, 8, 6, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aWeightLow[RKPQ_DCI_LUT_SIZE - 1];
-    // M4_ARRAY_MARK_DESC("aWeightMid", "u16", M4_SIZE(1,32),  M4_RANGE(0, 32), "[0, 0, 0, 0, 3, 6, 9, 12, 15, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 15, 12, 9, 6, 3, 0, 0, 0, 0]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aWeightMid[RKPQ_DCI_LUT_SIZE - 1];
-    // M4_ARRAY_MARK_DESC("aWeightHigh", "u16", M4_SIZE(1,32),  M4_RANGE(0, 32), "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aWeightHigh[RKPQ_DCI_LUT_SIZE - 1];
+    uint16_t    aWgtCoefLow[RKPQ_DCI_LUT_SIZE];     // [0, 1024]
+    uint16_t    aWgtCoefMid[RKPQ_DCI_LUT_SIZE];     // [0, 1024]
+    uint16_t    aWgtCoefHigh[RKPQ_DCI_LUT_SIZE];    // [0, 1024]
+    uint16_t    aWeightLow[RKPQ_DCI_LUT_SIZE - 1];  // [0, 32]
+    uint16_t    aWeightMid[RKPQ_DCI_LUT_SIZE - 1];  // [0, 32]
+    uint16_t    aWeightHigh[RKPQ_DCI_LUT_SIZE - 1]; // [0, 32]
 
     /* only for env vars below: */
-    uint32_t    nContrastGlobal;        /* Range: [0, 511], default: 256. */
-    uint32_t    nContrastDark;          /* Range: [0, 511], default: 256. */
-    uint32_t    nContrastLight;         /* Range: [0, 511], default: 256. */
-
-    // void setDefault();
+    uint32_t    nContrastGlobal;    // [0, (256), 511], Deprecated
+    uint32_t    nContrastDark;      // [0, (256), 511], Deprecated
+    uint32_t    nContrastLight;     // [0, (256), 511], Deprecated
 } rkpq_dci_cfg;
 typedef rkpq_dci_cfg RKPQ_DCI_CFG;
 
 /* ACM configuration */
 typedef struct _rkpq_acm_cfg
 {
-    // M4_BOOL_DESC("bEnableACM", "1")
-    bool        bEnableACM;
+    bool        bEnableACM; // [0, (1)]
 
-    // M4_ARRAY_MARK_DESC("aTableDeltaYbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-256, 256), "[128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int16_t     aTableDeltaYbyH[RKPQ_ACM_LUT_LENGTH_H];
-    // M4_ARRAY_MARK_DESC("aTableDeltaHbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-256, 256), "[64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int16_t     aTableDeltaSbyH[RKPQ_ACM_LUT_LENGTH_H];
-    // M4_ARRAY_MARK_DESC("aTableDeltaSbyH", "u8", M4_SIZE(1,65),  M4_RANGE(-128, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int16_t     aTableDeltaHbyH[RKPQ_ACM_LUT_LENGTH_H];
-    // M4_ARRAY_MARK_DESC("aTableGainYbyY", "u8", M4_SIZE(65,9),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainYbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
-    // M4_ARRAY_MARK_DESC("aTableGainHbyY", "u8", M4_SIZE(65,9),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainSbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
-    // M4_ARRAY_MARK_DESC("aTableGainSbyY", "u8", M4_SIZE(65,9),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainHbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];
-    // M4_ARRAY_MARK_DESC("aTableGainYbyS", "u8", M4_SIZE(65,13),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainYbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
-    // M4_ARRAY_MARK_DESC("aTableGainHbyS", "u8", M4_SIZE(65,13),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainSbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
-    // M4_ARRAY_MARK_DESC("aTableGainSbyS", "u8", M4_SIZE(65,13),  M4_RANGE(0, 128), "[128, 128, 128, 128, 128, 128, 128, 128, 128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint8_t     aTableGainHbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];
-    // M4_NUMBER_DESC("nLumGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nLumGain;
-    // M4_NUMBER_DESC("nHueGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nHueGain;
-    // M4_NUMBER_DESC("nSatGain", "u32", M4_RANGE(0,511), "256", M4_DIGIT(0))
-    uint32_t    nSatGain;
+    int16_t     aTableDeltaYbyH[RKPQ_ACM_LUT_LENGTH_H];                         // [-255, 255]
+    int16_t     aTableDeltaSbyH[RKPQ_ACM_LUT_LENGTH_H];                         // [-255, 255]
+    int16_t     aTableDeltaHbyH[RKPQ_ACM_LUT_LENGTH_H];                         // [-64, 64]
+    int8_t      aTableGainYbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];   // [-127, 127]
+    int8_t      aTableGainSbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];   // [-127, 127]
+    int8_t      aTableGainHbyY[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_Y];   // [-127, 127]
+    int8_t      aTableGainYbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];   // [-127, 127]
+    int8_t      aTableGainSbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];   // [-127, 127]
+    int8_t      aTableGainHbyS[RKPQ_ACM_LUT_LENGTH_H][RKPQ_ACM_LUT_LENGTH_S];   // [-127, 127]
+    uint32_t    nLumGain;           // [0, (256), 1023]
+    uint32_t    nHueGain;           // [0, (256), 1023]
+    uint32_t    nSatGain;           // [0, (256), 1023]
 
     /* only for env vars below: */
-    uint32_t    nHueRed;            /* Range: [0, 511], default: 256. */
-    uint32_t    nHueGreen;          /* Range: [0, 511], default: 256. */
-    uint32_t    nHueBlue;           /* Range: [0, 511], default: 256. */
-    uint32_t    nHueSkin;           /* Range: [0, 511], default: 256. */
-    uint32_t    nSaturation;        /* Range: [0, 511], default: 256. */
-
-    // void setDefault();
+    uint32_t    nHueRed;            // [0, (256), 511], Deprecated
+    uint32_t    nHueGreen;          // [0, (256), 511], Deprecated
+    uint32_t    nHueBlue;           // [0, (256), 511], Deprecated
+    uint32_t    nHueSkin;           // [0, (256), 511], Deprecated
+    uint32_t    nSaturation;        // [0, (256), 511], Deprecated
 } rkpq_acm_cfg;
 typedef rkpq_acm_cfg RKPQ_ACM_CFG;
 
 /* SR configuration */
 typedef struct _rkpq_sr_cfg
 {
-    // M4_BOOL_DESC("bEnableSR", "1")
-    bool        bEnableSR;
+    bool        bEnableSR;              // [0, (1)]
 
     /* dir filter & interp */
-    // M4_BOOL_DESC("bEnableDirFilter", "1")
-    bool        bEnableDirFilter;
-    // M4_NUMBER_DESC("nEdgeThreshold", "u32", M4_RANGE(0,255), "30", M4_DIGIT(0))
-    uint32_t    nEdgeThreshold;
-    // M4_NUMBER_DESC("nSinglePixelRetain", "u32", M4_RANGE(5,20), "10", M4_DIGIT(0))
-    uint32_t    nSinglePixelRetain;
-    // M4_NUMBER_DESC("nSinglePixelAband", "u32", M4_RANGE(180,220), "200", M4_DIGIT(0))
-    uint32_t    nSinglePixelAband;      /* not work, Reserved */
-    // M4_NUMBER_DESC("nMinNeighborCandNum", "u32", M4_RANGE(1,5), "3", M4_DIGIT(0))
-    uint32_t    nMinNeighborCandNum;
-    // M4_NUMBER_DESC("nMinMainDirPercent", "u32", M4_RANGE(0,255), "128", M4_DIGIT(0))
-    uint32_t    nMinMainDirPercent;
+    bool        bEnableDirFilter;       // [0, (1)]
+    uint32_t    nEdgeThreshold;         // [0, (30), 256]
+    uint32_t    nSinglePixelRetain;     // [5, (10), 20]
+    uint32_t    nSinglePixelAband;      // [180, (200), 220] /* not work, Reserved */
+    uint32_t    nMinNeighborCandNum;    // [1, (3), 5]
+    uint32_t    nMinMainDirPercent;     // [0, (128), 256]
 
     /* RKNN-based SR */
-    // M4_BOOL_DESC("bEnableRknnSR", "1")
-    bool        bEnableRknnSR;
-    // M4_BOOL_DESC("bEnableUsm", "1")
-    bool        bEnableUsm;
-    // M4_NUMBER_DESC("nUsmGain", "u32", M4_RANGE(0,255), "64", M4_DIGIT(0))
-    uint32_t    nUsmGain;
-    // M4_NUMBER_DESC("nUsmCtrlOver", "u32", M4_RANGE(0,255), "32", M4_DIGIT(0))
-    uint32_t    nUsmCtrlOver;
-    // M4_NUMBER_DESC("nUsmCtrlUnder", "u32", M4_RANGE(0,255), "32", M4_DIGIT(0))
-    uint32_t    nUsmCtrlUnder;
-    // M4_NUMBER_DESC("nColorStrength", "u32", M4_RANGE(0,256), "128", M4_DIGIT(0))
-    uint32_t    nColorStrength;
-    // M4_NUMBER_DESC("nEdgeStrength", "u32", M4_RANGE(0,256), "128", M4_DIGIT(0))
-    uint32_t    nEdgeStrength;
+    bool        bEnableRknnSR;          // [0, (1)]
+    bool        bEnableUsm;             // [0, (1)]
+    uint32_t    nUsmGain;               // [0, (64), 256]
+    uint32_t    nUsmCtrlOver;           // [0, (32), 256]
+    uint32_t    nUsmCtrlUnder;          // [0, (32), 256]
+    uint32_t    nColorStrength;         // [0, (128), 256], reserved
+    uint32_t    nEdgeStrength;          // [0, (128), 256], reserved
 
     /* for future use */
-    uint32_t    aReservedData[20];
-
-    // void setDefault();
+    uint32_t    aReservedData[20];      // reserved for future use
 } rkpq_sr_cfg;
 typedef rkpq_sr_cfg RKPQ_SR_CFG;
 
 /* ZME configuration */
 typedef struct _rkpq_zme_cfg
 {
-    // M4_BOOL_DESC("bEnableSR", "1")
-    bool        bEnableZME;
+    bool        bEnableZME;                         // [0, (1)]
 
-    // M4_BOOL_DESC("bEnableDeringing", "1")
-    bool        bEnableDeringing;
+    bool        bEnableDeringing;                   // [0, (1)]
 
-    // M4_ARRAY_MARK_DESC("aVerCoefs", "s16", M4_SIZE(1, 8), M4_RANGE(0, 512), "[-8, -20, 404, 180, -52, 8, 0, 0]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int16_t     aVerCoefs[RKPQ_ZME_COEF_LENGTH];
-    // M4_ARRAY_MARK_DESC("aHorCoefs", "s16", M4_SIZE(1, 8), M4_RANGE(0, 512), "[4, -8, -20, 400, 180, -56, 12, 0]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    int16_t     aHorCoefs[RKPQ_ZME_COEF_LENGTH];
+    int16_t     aVerCoefs[RKPQ_ZME_COEF_LENGTH];    // [0, 512]
+    int16_t     aHorCoefs[RKPQ_ZME_COEF_LENGTH];    // [0, 512]
 
     /* for future use */
-    uint32_t    aReservedData[23];
-
-    // void setDefault();
+    uint32_t    aReservedData[23];                  // reserved for future use
 } rkpq_zme_cfg;
 typedef rkpq_zme_cfg RKPQ_ZME_CFG;
 
 /* Sharp configuration */
 typedef struct _rkpq_shp_cfg
 {
-    // M4_BOOL_DESC("bEnableSHP", "1")
-    bool        bEnableSHP;
-    // M4_NUMBER_DESC("nPeakingGain", "u32", M4_RANGE(0,1024), "256", M4_DIGIT(0))
-    uint32_t    nPeakingGain;
+    bool        bEnableSHP;         // [0, (1)]
+    uint32_t    nPeakingGain;       // [0, (64), 1024]
 
-    // M4_BOOL_DESC("bEnableShootCtrl", "1")
-    bool        bEnableShootCtrl;
-    // M4_NUMBER_DESC("nShootCtrlOver", "u32", M4_RANGE(0,128), "36", M4_DIGIT(0))
-    uint32_t    nShootCtrlOver;
-    // M4_NUMBER_DESC("nShootCtrlUnder", "u32", M4_RANGE(0,128), "36", M4_DIGIT(0))
-    uint32_t    nShootCtrlUnder;
+    bool        bEnableShootCtrl;   // [0, (1)]
+    uint32_t    nShootCtrlOver;     // [0, (32), 128]
+    uint32_t    nShootCtrlUnder;    // [0, (32), 128]
 
-    // M4_BOOL_DESC("bEnableCoringCtrl", "1")
-    bool        bEnableCoringCtrl;
-    // M4_ARRAY_MARK_DESC("aCoringCtrlRatio", "u16", M4_SIZE(1,4),  M4_RANGE(512, 2048), "[2048,2048,2048,2048]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aCoringCtrlRatio[RKPQ_SHP_PEAKING_BAND_NUM];
-    // M4_ARRAY_MARK_DESC("aCoringCtrlZero", "u16", M4_SIZE(1,4),  M4_RANGE(0, 32), "[4,4,4,4]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aCoringCtrlZero[RKPQ_SHP_PEAKING_BAND_NUM];
-    // M4_ARRAY_MARK_DESC("aCoringCtrlThrd", "u16", M4_SIZE(1,4),  M4_RANGE(0, 64), "[40,40,40,40]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aCoringCtrlThrd[RKPQ_SHP_PEAKING_BAND_NUM];
+    bool        bEnableCoringCtrl;                          // [0, (1)]
+    uint16_t    aCoringCtrlRatio[RKPQ_SHP_PEAKING_BAND_NUM];// [512, (2048), 2048]
+    uint16_t    aCoringCtrlZero[RKPQ_SHP_PEAKING_BAND_NUM]; // [0, (4), 32]
+    uint16_t    aCoringCtrlThrd[RKPQ_SHP_PEAKING_BAND_NUM]; // [0, (40), 64]
 
-    // M4_BOOL_DESC("bEnableGainCtrl", "1")
-    bool        bEnableGainCtrl;
-    // M4_ARRAY_MARK_DESC("aGainCtrlPos", "u16", M4_SIZE(1,4),  M4_RANGE(0, 2048), "[1024,1024,1024,1024]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aGainCtrlPos[RKPQ_SHP_PEAKING_BAND_NUM];
+    bool        bEnableGainCtrl;                            // [0, (1)]
+    uint16_t    aGainCtrlPos[RKPQ_SHP_PEAKING_BAND_NUM];    // [0, (1024), 2048]
 
-    // M4_BOOL_DESC("bEnableLimitCtrl", "0")
-    bool        bEnableLimitCtrl;
-    // M4_ARRAY_MARK_DESC("aLimitCtrlPos0", "u16", M4_SIZE(1,4),  M4_RANGE(0, 127), "[64,64,64,64]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aLimitCtrlPos0[RKPQ_SHP_PEAKING_BAND_NUM];
-    // M4_ARRAY_MARK_DESC("aLimitCtrlPos1", "u16", M4_SIZE(1,4),  M4_RANGE(0, 127), "[120,120,120,120]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aLimitCtrlPos1[RKPQ_SHP_PEAKING_BAND_NUM];
-    // M4_ARRAY_MARK_DESC("aLimitCtrlBndPos", "u16", M4_SIZE(1,4),  M4_RANGE(0, 127), "[65,65,65,65]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aLimitCtrlBndPos[RKPQ_SHP_PEAKING_BAND_NUM];
-    // M4_ARRAY_MARK_DESC("aLimitCtrlRatio", "u16", M4_SIZE(1,4),  M4_RANGE(0, 512), "[128,128,128,128]", M4_DIGIT(0), M4_DYNAMIC(1), "curve_table")
-    uint16_t    aLimitCtrlRatio[RKPQ_SHP_PEAKING_BAND_NUM];
-
-    // void setDefault();
+    bool        bEnableLimitCtrl;                           // [(0), 1]
+    uint16_t    aLimitCtrlPos0[RKPQ_SHP_PEAKING_BAND_NUM];  // [0, (64), 128]
+    uint16_t    aLimitCtrlPos1[RKPQ_SHP_PEAKING_BAND_NUM];  // [0, (120), 128]
+    uint16_t    aLimitCtrlBndPos[RKPQ_SHP_PEAKING_BAND_NUM];// [0, (65), 128]
+    uint16_t    aLimitCtrlRatio[RKPQ_SHP_PEAKING_BAND_NUM]; // [0, (128), 512]
 } rkpq_shp_cfg;
 typedef rkpq_shp_cfg RKPQ_SHP_CFG;
 
 /* SD configuration */
 typedef struct _rkpq_sd_cfg
 {
-    uint32_t    bEnableSD;
-    uint32_t    bEnableAISD;    // default: 1
+    uint32_t    bEnableSD;          // [0, (1)]
+    uint32_t    bEnableAISD;        // [0, (1)]
 
-    uint32_t    aReservedData[14];
+    uint32_t    aReservedData[14];  // reserved for future use
 } rkpq_sd_cfg;
 typedef rkpq_sd_cfg RKPQ_SD_CFG;
 

@@ -3,15 +3,18 @@ cc_prebuilt_library {
     compile_multilib: "both",
     multilib: {
         lib64: {
-            srcs: ["lib/arm64/librkhwpq.so"],
+            srcs: ["lib/RK3576/arm64/librkhwpq.so"],
         },
         lib32: {
-            srcs: ["lib/arm/librkhwpq.so"],
+            srcs: ["lib/RK3576/arm/librkhwpq.so"],
         },
     },
     strip: {
         none: true,
     },
+    shared_libs: [
+        "libvdpp",
+    ],
     check_elf_files: false,
     vendor: true,
 }
@@ -21,10 +24,10 @@ cc_prebuilt_library {
     compile_multilib: "both",
     multilib: {
         lib64: {
-            srcs: ["lib/arm64/librkswpq.so"],
+            srcs: ["lib/RK3588/arm64/librkswpq.so"],
         },
         lib32: {
-            srcs: ["lib/arm/librkswpq.so"],
+            srcs: ["lib/RK3588/arm/librkswpq.so"],
         },
     },
     strip: {
@@ -37,21 +40,26 @@ cc_prebuilt_library {
     vendor: true,
 }
 
-cc_prebuilt_library {
+bootstrap_go_package {
+    name: "soong-libpq",
+    pkgPath: "android/soong/libpq",
+    deps: [
+        "blueprint",
+        "blueprint-pathtools",
+        "soong",
+        "soong-android",
+        "soong-cc",
+        "soong-genrule",
+    ],
+    srcs: [
+          "src.go",
+    ],
+    pluginFor: ["soong_build"],
+}
+
+cc_libpq_prebuilt_library {
     name: "libpq",
     compile_multilib: "both",
-    multilib: {
-        lib64: {
-            srcs: ["lib/arm64/libpq.so"],
-        },
-        lib32: {
-            srcs: ["lib/arm/libpq.so"],
-        },
-    },
-    shared_libs: [
-        "librkswpq",
-        "librkhwpq",
-    ],
     strip: {
         none: true,
     },
