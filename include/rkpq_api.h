@@ -16,7 +16,7 @@
 //
 //////////////////////////////////////////////////////////////////////////
 //
-// Last update on 2023-09-01
+// Last update on 2024-03-25
 
 #pragma once
 #ifndef __RKPQ_API_H_
@@ -116,24 +116,28 @@ typedef enum _rkpq_image_format
 {
     // YUV
     RKPQ_IMG_FMT_YUV_MIN = 0,   /* the min YUV format value, please DO NOT use this item! */
-    RKPQ_IMG_FMT_NV24 = 0,      /* YUV444SP, 2 plane YCbCr, 24bpp/8 bpc, non-subsampled Cr:Cb plane */
-    RKPQ_IMG_FMT_NV16,          /* YUV422SP, 2 plane YCbCr, 16bpp/8 bpc, 2x1 subsampled Cr:Cb plane */
-    RKPQ_IMG_FMT_NV12,          /* YUV420SP, 2 plane YCbCr, 12bpp/8 bpc, 2x2 subsampled Cr:Cb plane */
-    RKPQ_IMG_FMT_NV15,          /* YUV420SP, 2 plane YCbCr, 15bpp/10bpc, 10bit packed data */
-    RKPQ_IMG_FMT_NV20,          /* YUV422SP, 2 plane YCbCr, 20bpp/10bpc, 10bit packed data, output supported only */ /* reserved */
-    RKPQ_IMG_FMT_NV30,          /* YUV444SP, 2 plane YCbCr, 30bpp/10bpc, 10bit packed data, output supported only */
-    RKPQ_IMG_FMT_P010,          /* YUV420SP, 2 plane YCbCr, 24bpp/16bpc, 10bit unpacked data with MSB aligned, output supported only */
-    RKPQ_IMG_FMT_P210,          /* YUV422SP, 2 plane YCbCr, 32bpp/16bpc, 10bit unpacked data with MSB aligned, output supported only */ /* reserved */
-    RKPQ_IMG_FMT_Q410,          /* YUV444P , 3 plane YCbCr, 48bpp/16bpc, 10bit unpacked data with MSB aligned, output supported only */
-    RKPQ_IMG_FMT_YUV_MAX,       /* the max YUV format value, please DO NOT use this item! */
+    RKPQ_IMG_FMT_NV24    = 0,   /* YUV444SP, 2 plane YCbCr, 24bpp/8 bpc, non-subsampled Cr:Cb plane */
+    RKPQ_IMG_FMT_NV16    = 1,   /* YUV422SP, 2 plane YCbCr, 16bpp/8 bpc, 2x1 subsampled Cr:Cb plane */
+    RKPQ_IMG_FMT_NV12    = 2,   /* YUV420SP, 2 plane YCbCr, 12bpp/8 bpc, 2x2 subsampled Cr:Cb plane */
+    RKPQ_IMG_FMT_NV15    = 3,   /* YUV420SP, 2 plane YCbCr, 15bpp/10bpc, 10bit packed data */
+    RKPQ_IMG_FMT_NV20    = 4,   /* YUV422SP, 2 plane YCbCr, 20bpp/10bpc, 10bit packed data, output supported only */ /* reserved */
+    RKPQ_IMG_FMT_NV30    = 5,   /* YUV444SP, 2 plane YCbCr, 30bpp/10bpc, 10bit packed data, output supported only */
+    RKPQ_IMG_FMT_P010    = 6,   /* reserved */
+    RKPQ_IMG_FMT_P210    = 7,   /* reserved */
+    RKPQ_IMG_FMT_Q410    = 8,   /* reserved */
+    RKPQ_IMG_FMT_YUV_MAX = 9,   /* the max YUV format value, please DO NOT use this item! */
 
     // RGB
     RKPQ_IMG_FMT_RGB_MIN = 1000,/* the min RGB format value, please DO NOT use this item! */
-    RKPQ_IMG_FMT_RGBA = 1000,   /* RGBA8888, 32bpp */
-    RKPQ_IMG_FMT_RG24,          /* RGB888, 24bpp */
-    RKPQ_IMG_FMT_BG24,          /* BGR888, 24bpp */
-    RKPQ_IMG_FMT_AB30,          /* ABGR2101010, reserved */
-    RKPQ_IMG_FMT_RGB_MAX,       /* the max RGB format value, please DO NOT use this item! */
+    RKPQ_IMG_FMT_RGBA    = 1000,/* DRM_FORMAT_ABGR8888, RGBA8888, 32bpp([31:0]=[A8:B8:G8:R8]) */
+	RKPQ_IMG_FMT_RG24    = 1001,/* DRM_FORMAT_BGR888,   RGB888,   24bpp([23:0]=[B8:G8:R8]) */
+    RKPQ_IMG_FMT_BG24    = 1002,/* DRM_FORMAT_RGB888,   BGR888,   24bpp([23:0]=[R8:G8:B8]) */
+    RKPQ_IMG_FMT_AB30    = 1003,/* ABGR2101010, reserved */
+    RKPQ_IMG_FMT_RGB565  = 1004,/* DRM_FORMAT_BGR565,   RGB565,   16bpp([25:0]=[B8:G8:R8]) */
+    RKPQ_IMG_FMT_BGR565  = 1005,/* DRM_FORMAT_RGB565,   BGR565,   16bpp([25:0]=[R8:G8:B8]) */
+    RKPQ_IMG_FMT_RGB_MAX = 1006,/* the max RGB format value, please DO NOT use this item! */
+    RKPQ_IMG_FMT_RGB     = RKPQ_IMG_FMT_RG24,   /* RGB888, 24bpp */
+    RKPQ_IMG_FMT_BGR     = RKPQ_IMG_FMT_BG24,   /* BGR888, 24bpp */
 } rkpq_img_fmt;
 
 /* the color space supported */
@@ -470,7 +474,7 @@ int rkpq_query(rkpq_context ctx, rkpq_query_cmd cmd, size_t size, void *info);
  * @Function: rkpq_set_loglevel()
  * @Descrptn: set the log level for a pq context
  * @Params:
- *      rkpq_context ctx - the pq handle of context
+ *      rkpq_context ctx - the pq handle of context, could be 0 for all rkpq_context
  *      int logLevel - the log level, valid range: {0-OFF, 1-FATAL, 2-ERROR, 3-WARNING, 4-INFO}
  * @Return: error code, 0 indicates everything is ok.
  */
@@ -478,10 +482,10 @@ int rkpq_set_loglevel(rkpq_context ctx, int logLevel);
 
 /**
  * @Function: rkpq_set_cache_path()
- * @Descrptn: set the cache data path, for fast initilization, RKNN model etc.
+ * @Descrptn: set the cache data path, for Ocl elements fast initilization.
  * @Params:
- *      rkpq_context ctx - the pq handle of context
- *      const char *pPath - the folder path
+ *      rkpq_context ctx - set to NULL before calling rkpq_init()
+ *      const char *pPath - the folder path, ends with '/'
  * @Return: error code, 0 indicates everything is ok.
  */
 int rkpq_set_cache_path(rkpq_context ctx, const char *pPath);
