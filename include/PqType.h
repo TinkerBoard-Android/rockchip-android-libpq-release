@@ -15,17 +15,19 @@
  */
 #pragma once
 
-#include "autofd.h"
-#include "rkhwpq_api.h"
 #include <stdint.h>
 #include <utils/Trace.h>
 #include <cutils/properties.h>
 #include <time.h>
+#include "autofd.h"
+#ifdef USE_LIBPQ_HWPQ
+#include "rkhwpq_api.h"
+#endif
 
 namespace android {
 
 #define PQ_MAGIC 0x83991906
-#define PQ_VERSION "Pq-1.2.31"
+#define PQ_VERSION "Pq-1.2.32"
 #define PQ_VERSION_NAME "vendor.tvinput.rkpq.version"
 #define PQ_DEBUG_NAME "vendor.tvinput.rkpq.log"
 
@@ -180,6 +182,7 @@ public:
   };
 };
 
+#ifdef USE_LIBPQ_HWPQ
 class HwPqImageInfo{
 public:
   PqBufferInfo mBufferInfo_;
@@ -210,6 +213,12 @@ public:
   };
 };
 
+struct HwPqPreInfo{
+  int mVdppRunMode_;
+  // TO ADD
+};
+#endif
+
 class PqContext {
 public:
   int mMagic_;
@@ -217,8 +226,11 @@ public:
   PqStage mStage_;
   PqImageInfo mSrc_;
   PqImageInfo mDst_;
+#ifdef USE_LIBPQ_HWPQ
   HwPqImageInfo mHwPqSrc_;
   HwPqImageInfo mHwPqDst_;
+  HwPqPreInfo mHwPqPreInfo_;
+#endif
   float mEnhancementRate_;
 };
 
@@ -229,8 +241,11 @@ public:
   PqStage mStage_;
   PqImageInfo mSrc_;
   PqImageInfo mDst_;
+#ifdef USE_LIBPQ_HWPQ
   HwPqImageInfo mHwPqSrc_;
   HwPqImageInfo mHwPqDst_;
+  HwPqPreInfo mHwPqPreInfo_;
+#endif
   int iFenceTimeline_;
   UniqueFd ufCurrentFinishFence_;
 
@@ -240,8 +255,11 @@ public:
     mStage_(ac.mStage_),
     mSrc_(ac.mSrc_),
     mDst_(ac.mDst_),
+#ifdef USE_LIBPQ_HWPQ
     mHwPqSrc_(ac.mHwPqSrc_),
     mHwPqDst_(ac.mHwPqDst_),
+    mHwPqPreInfo_(ac.mHwPqPreInfo_),
+#endif
     iFenceTimeline_(0) {};
 };
 

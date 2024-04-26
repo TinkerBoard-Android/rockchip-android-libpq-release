@@ -34,11 +34,13 @@ public:
     ~RkPqInterface3576();
     bool init(uint32_t src_width, uint32_t src_height, uint32_t* src_width_stride, uint32_t dst_width, uint32_t dst_height, 
         uint32_t alignment, uint32_t src_pix_format, uint32_t src_color_space, uint32_t dst_pix_format, uint32_t dst_color_space, uint32_t flag);
-    bool dohwpq(HwPqImageInfo src, HwPqImageInfo dst);
+    bool dohwpq(HwPqImageInfo src, HwPqImageInfo dst, HwPqPreInfo preInfo);
 
 private:
     rk_hwpq_cfg hwpq_cfg;
     rk_hwpq_reg hwpq_reg;
+    uint8_t*    p_hist_buf;
+    bool dovdpp(HwPqImageInfo src, HwPqImageInfo dst);
 };
 
 }

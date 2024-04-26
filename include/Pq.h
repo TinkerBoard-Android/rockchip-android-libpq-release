@@ -43,6 +43,7 @@ public:
   int DeInit();
   // Init pq
   int Init(const char *version_str);
+#ifdef USE_LIBPQ_HWPQ
   // Set hwpq src-image info
   int SetHwPqSrcImage(const HwPqImageInfo &src, HwPqImageInfo &dst, bool *needAllocNewBuffer);
   // Set hwpq dst-image info
@@ -51,6 +52,7 @@ public:
   int RunHwPq();
   // RunHwPq and get FinishFence
   int RunHwPqAsync(int *outFence);
+#endif
 
 private:
   int Init();
@@ -67,14 +69,20 @@ private:
   int VerifySrcInfo(PqContext &ctx, const PqImageInfo &src);
   // Verify dst info
   int VerifyDstInfo(PqContext &ctx, const PqImageInfo &dst);
+  // Dump Ctx info
+  int DumpCtx(const PqContext &ctx);
+#ifdef USE_LIBPQ_HWPQ
   // Verify hwpq src info
   int VerifyHwPqSrcInfo(PqContext &ctx, const HwPqImageInfo &src);
   // Verify hwpq dst info
   int VerifyHwPqDstInfo(PqContext &ctx, const HwPqImageInfo &dst);
   // Query pq info
-  int Query(const HwPqImageInfo &src, HwPqImageInfo &dst, bool *needAllocNewBuffer);
-  // Dump Ctx info
-  int DumpCtx(const PqContext &ctx);
+  int Query(PqContext &ctx, const HwPqImageInfo &src, HwPqImageInfo &dst, bool *needAllocNewBuffer);
+  // Verify vdpp work mode
+  int VerifyVdppWorkMode(const HwPqImageInfo &src);
+  // Parse Hwpq Meta data
+  void ParseHwpqMetaData(PqContext &ctx, const HwPqImageInfo &src);
+#endif
   PqError bInitState_;
   PqVersion mVersion_;
   PqBackend mPqBackend_;

@@ -16,7 +16,9 @@
 #pragma once
 
 #include "rkpq_api.h"
+#ifdef USE_LIBPQ_HWPQ
 #include "rkhwpq_api.h"
+#endif
 #include "PqType.h"
 
 namespace android {
@@ -36,7 +38,9 @@ public:
     bool init(uint32_t src_width, uint32_t src_height, uint32_t* src_width_stride, uint32_t dst_width, uint32_t dst_height, 
         uint32_t alignment, uint32_t src_pix_format, uint32_t src_color_space, uint32_t dst_pix_format, uint32_t dst_color_space, uint32_t flag);
     bool dopq(uint32_t src_fd, uint32_t dst_fd, uint32_t mode);
-    bool dohwpq(HwPqImageInfo src, HwPqImageInfo dst);
+#ifdef USE_LIBPQ_HWPQ
+    bool dohwpq(HwPqImageInfo src, HwPqImageInfo dst, HwPqPreInfo preInfo);
+#endif
     int setDstColorSpace(uint32_t plane_id, uint32_t color_space);
     int getResolutionInfo(uint32_t* width, uint32_t* height);
 };
