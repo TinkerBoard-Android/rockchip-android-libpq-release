@@ -28,6 +28,7 @@ public:
     bool dopq(uint32_t src_fd, uint32_t dst_fd, uint32_t mode);
 };
 
+#ifdef USE_LIBPQ_HWPQ
 class RkPqInterface3576 : public RkPqInterface {
 public:
     RkPqInterface3576();
@@ -42,6 +43,6 @@ private:
     uint8_t*    p_hist_buf;
     bool dovdpp(HwPqImageInfo src, HwPqImageInfo dst);
 };
-
+#endif
 }
 

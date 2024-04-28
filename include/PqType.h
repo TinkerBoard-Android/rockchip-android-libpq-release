@@ -27,7 +27,7 @@
 namespace android {
 
 #define PQ_MAGIC 0x83991906
-#define PQ_VERSION "Pq-1.2.32"
+#define PQ_VERSION "Pq-1.2.33"
 #define PQ_VERSION_NAME "vendor.tvinput.rkpq.version"
 #define PQ_DEBUG_NAME "vendor.tvinput.rkpq.log"
 
