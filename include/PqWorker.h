@@ -20,8 +20,6 @@
 #include "BufferQueue.h"
 #include "PqType.h"
 #include "hardware/hardware_rockchip.h"
-#include <RgaUtils.h>
-
 #include <map>
 #include <queue>
 #include <memory>

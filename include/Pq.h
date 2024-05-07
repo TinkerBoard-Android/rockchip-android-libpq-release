@@ -52,6 +52,9 @@ public:
   int RunHwPq();
   // RunHwPq and get FinishFence
   int RunHwPqAsync(int *outFence);
+  // get luma avg
+  int getLumaAvg(const HwPqImageInfo &src);
+
 #endif
 
 private:
