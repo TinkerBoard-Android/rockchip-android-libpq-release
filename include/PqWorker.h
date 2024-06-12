@@ -35,12 +35,17 @@ class PqWorker : public Worker {
   int DeInit();
   int InitPq(std::shared_ptr<PqBackendContext> abCtx);
   void Queue(std::shared_ptr<PqBackendContext> abCtx);
-
+  int setAcmEnable(bool enable);
+  bool getAcmEnable();
+  int setDciEnable(bool enable);
+  bool getDciEnable();
+  int setSharpEnable(bool enable);
+  bool getSharpEnable();
+  int updatePqConfig(const char* path);
 
   protected:
   void Routine() override;
   int PqRun(std::shared_ptr<PqBackendContext> abCtx);
-  int ConvertByRga(std::shared_ptr<PqBackendContext> abCtx);
   int SignalFinishFence(std::shared_ptr<PqBackendContext> abCtx);
   int PqProcess(std::shared_ptr<PqBackendContext> abCtx);
   private:

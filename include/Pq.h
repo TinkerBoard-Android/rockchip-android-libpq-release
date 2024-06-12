@@ -43,6 +43,13 @@ public:
   int DeInit();
   // Init pq
   int Init(const char *version_str);
+  int setAcmEnable(bool enable);
+  bool getAcmEnable();
+  int setDciEnable(bool enable);
+  bool getDciEnable();
+  int setSharpEnable(bool enable);
+  bool getSharpEnable();
+  int updatePqConfig(const char* path);
 #ifdef USE_LIBPQ_HWPQ
   // Set hwpq src-image info
   int SetHwPqSrcImage(const HwPqImageInfo &src, HwPqImageInfo &dst, bool *needAllocNewBuffer);
@@ -50,11 +57,10 @@ public:
   int SetHwPqDstImage(const HwPqImageInfo &dst);
   // RunHwPq
   int RunHwPq();
-  // RunHwPq and get FinishFence
-  int RunHwPqAsync(int *outFence);
+  // RunHwPqAsync
+  int RunHwPqAsync(int *releaseFence, int acquireFence = -1);
   // get luma avg
-  int getLumaAvg(const HwPqImageInfo &src);
-
+  int getLumaAvg(const HwPqImageInfo &src, int *releaseFence);
 #endif
 
 private:

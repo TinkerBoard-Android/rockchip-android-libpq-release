@@ -18,9 +18,8 @@
 #include "PqType.h"
 #include "Buffer.h"
 #include "BufferQueue.h"
-
 #include "PqWorker.h"
-
+#include "LumaWorker.h"
 #include <map>
 #include <queue>
 #include <memory>
@@ -37,11 +36,23 @@ public:
   int InitPq(const PqContext &ctx);
   int QueueCtxAndRun(const PqContext &ctx);
   int QueueCtxAndRunAsync(const PqContext &ctx, int *outFence);
-
+  int setAcmEnable(bool enable);
+  bool getAcmEnable();
+  int setDciEnable(bool enable);
+  bool getDciEnable();
+  int setSharpEnable(bool enable);
+  bool getSharpEnable();
+  int updatePqConfig(const char* path);
+#ifdef USE_LIBPQ_HWPQ
+  int getLumaAvg(const PqContext &ctx, int *releaseFence);
+#endif
 private:
   bool mInit_;
   std::shared_ptr<BufferQueue> mPtrBufferQueue_;
   PqWorker PqWorker_;
+#ifdef USE_LIBPQ_HWPQ
+  LumaWorker LumaWorker_;
+#endif
 };
 
 } //namespace android

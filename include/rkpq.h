@@ -17,6 +17,7 @@
 
 #include "rkpq_api.h"
 #ifdef USE_LIBPQ_HWPQ
+#include <cutils/native_handle.h>
 #include "rkhwpq_api.h"
 #endif
 #include "PqType.h"
@@ -40,9 +41,20 @@ public:
     bool dopq(uint32_t src_fd, uint32_t dst_fd, uint32_t mode);
 #ifdef USE_LIBPQ_HWPQ
     bool dohwpq(HwPqImageInfo src, HwPqImageInfo dst, HwPqPreInfo preInfo);
+    bool aipqInit();
+    bool doaipq(HwPqImageInfo *src, HwPqImageInfo *dst, uint8_t* pHistBuf, float* results);
+    void setHwPqMeta(buffer_handle_t buffer, int64_t size, int64_t offset,
+        void *dciInfo, uint32_t sceneSize, void* sceneData);
 #endif
     int setDstColorSpace(uint32_t plane_id, uint32_t color_space);
     int getResolutionInfo(uint32_t* width, uint32_t* height);
+    int setAcmEnable(bool enable);
+    bool getAcmEnable();
+    int setDciEnable(bool enable);
+    bool getDciEnable();
+    int setSharpEnable(bool enable);
+    bool getSharpEnable();
+    int updatePqConfig(const char* path);
 };
 
 }

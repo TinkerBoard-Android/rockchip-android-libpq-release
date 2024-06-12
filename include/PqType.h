@@ -16,6 +16,9 @@
 #pragma once
 
 #include <stdint.h>
+#include <string>
+#include <map>
+#include <vector>
 #include <utils/Trace.h>
 #include <cutils/properties.h>
 #include <time.h>
@@ -27,7 +30,7 @@
 namespace android {
 
 #define PQ_MAGIC 0x83991906
-#define PQ_VERSION "Pq-1.2.35"
+#define PQ_VERSION "Pq-1.2.36"
 #define PQ_VERSION_NAME "vendor.tvinput.rkpq.version"
 #define PQ_DEBUG_NAME "vendor.tvinput.rkpq.log"
 #define PROPERTY_MEAN_LUMA "vendor.tvinput.rkpq.mean.luma"
@@ -114,6 +117,91 @@ public:
   };
 };
 
+class DisplayStatus{
+public:
+  struct LayerBufferInfo{
+    PqRect intRect_;// 预处理（合成/缩放）后的目标图像区域
+    PqRect srcRect_;// 预合成前源数据区域
+    uint32_t uFourccFormat_;//图层格式（合成前）
+    int iHalFormat_;
+    uint32_t uTransform_;//Android标准的图层旋转/mirror
+    int32_t uDataSpace_;//Android标准的dataspace定义
+    std::string sLayerName_;
+    uint32_t reserve[10];
+    std::map<int,std::vector<uint8_t>> miscInfo;//预留其他复杂属性位置，属性ID+属性数据
+  };
+  struct PlaneInfo{
+    enum PQ_LayerType{
+      PQ_LAYER_TYPE_UNKNOWN=0,
+      PQ_LAYER_TYPE_VIDEO,//纯视频
+      PQ_LAYER_TYPE_VIDEO_TRANSFORM,//纯视频，可能存在旋转/缩放
+      PQ_LAYER_TYPE_UI,//UI场景
+      PQ_LAYER_TYPE_VIDEO_WITH_UI,//视频+UI，视频可能存在旋转/缩放/UI叠加
+      PQ_LAYER_TYPE_OTHER//HWC侧有进行复杂后处理（视频区域可能存在变形，梯形/网格畸变等）
+    };
+    enum PlaneMaskType{
+      PLANE_TYPE_CLUSTER,
+      PLANE_TYPE_ESMART,
+      PLANE_TYPE_SMART
+    };
+    struct PlaneType{
+      PlaneMaskType type;
+      int type_id;
+      int win_id;
+    };
+    int iZpos_;
+    PQ_LayerType iLayerType_ = PQ_LAYER_TYPE_VIDEO;//图层类型
+    PqRect VopSrcRect_;//源buffer区域
+    PqRect VopDstRect_;//目标显示区域
+    uint32_t uFourccFormat_;//图层格式
+    int iHalFormat_;
+    uint64_t uModifier_;//内核中drm定义的modifier
+    uint32_t uTransform_;//Android标准的图层旋转/mirror
+    int32_t uDataSpace_;//Android标准的dataspace定义
+    std::string sLayerName_;
+    PlaneType PlaneType_;//目标的VOP图层
+    std::vector<LayerBufferInfo> vecComposeInfo_;
+    uint32_t reserve[4];//预留参数
+    std::map<int,std::vector<uint8_t>> miscInfo_;//预留其他复杂属性位置，属性ID+属性数据
+  };
+  //配置版本
+  uint32_t uVersion_;
+  uint32_t uSocId_;
+  int iPqZpos = -1;//做Pq图层的z坐标,如果为-1表示整个结构未初始化
+  std::map<int,PlaneInfo> mapPlaneInfo_;//key为z坐标
+  //VOP显示输出分辨率
+  int iResolutionWidth_;
+  int iResolutionHeight_;
+  //低延迟模式
+  bool mIsLowLatency_ = true;
+  uint32_t reserve[4];//预留参数
+  std::map<int,std::vector<uint8_t>> miscInfo_;//预留其他复杂属性位置，属性ID+属性数据
+  // DisplayStatus() = default;
+  // DisplayStatus(const DisplayStatus& rhs){
+
+  //   mIsLowLatency_          = rhs.mIsLowLatency_;
+  // };
+
+  // DisplayStatus& operator=(const DisplayStatus& rhs){
+  //   iGpuVideoLayerWidth_    = rhs.iGpuVideoLayerWidth_;
+  //   iGpuVideoLayerHeight_   = rhs.iGpuVideoLayerHeight_;
+  //   iGpuDisplayWidth_       = rhs.iGpuDisplayWidth_;
+  //   iGpuDisplayHeight_      = rhs.iGpuDisplayHeight_;
+  //   mHasGpuOverlay_         = rhs.mHasGpuOverlay_;
+
+  //   iVopLayerInWidth_       = rhs.iVopLayerInWidth_;
+  //   iVopLayerInHeight_      = rhs.iVopLayerInHeight_;
+  //   iVopLayerOutWidth_      = rhs.iVopLayerOutWidth_;
+  //   iVopLayerOutHeight_     = rhs.iVopLayerOutHeight_;
+  //   iVopPostWidth_          = rhs.iVopPostWidth_;
+  //   iVopPostHeight_         = rhs.iVopPostHeight_;
+  //   mHasVopOverlay_         = rhs.mHasVopOverlay_;
+
+  //   mIsLowLatency_          = rhs.mIsLowLatency_;
+  //   return *this;
+  // };
+};
+
 class PqBufferInfo{
 public:
   int iFd_;
@@ -193,6 +281,12 @@ public:
   void * mVirtualAddress_;
   rk_hwpq_reg * mRkHwpqReg_;
   bool mNeedAllocNewBuffer_;
+  int iMetaDataFd_;
+  int64_t iMetaDataOffset_;
+  int64_t iMetaDataSize_;
+  std::shared_ptr<android::DisplayStatus> mDisplayStatus_;
+  int iRotation_;
+  bool mIsFbcdFormat_;
   HwPqImageInfo() = default;
   HwPqImageInfo(const HwPqImageInfo& rhs){
     mBufferInfo_ = rhs.mBufferInfo_;
@@ -201,6 +295,12 @@ public:
     mVirtualAddress_ = rhs.mVirtualAddress_;
     mRkHwpqReg_ = rhs.mRkHwpqReg_;
     mNeedAllocNewBuffer_ = rhs.mNeedAllocNewBuffer_;
+    iMetaDataFd_ = rhs.iMetaDataFd_;
+    iMetaDataOffset_ = rhs.iMetaDataOffset_;
+    iMetaDataSize_ = rhs.iMetaDataSize_;
+    mDisplayStatus_ = rhs.mDisplayStatus_;
+    iRotation_ = rhs.iRotation_;
+    mIsFbcdFormat_ = rhs.mIsFbcdFormat_;
   };
 
   HwPqImageInfo& operator=(const HwPqImageInfo& rhs){
@@ -210,13 +310,24 @@ public:
     mVirtualAddress_ = rhs.mVirtualAddress_;
     mRkHwpqReg_ = rhs.mRkHwpqReg_;
     mNeedAllocNewBuffer_ = rhs.mNeedAllocNewBuffer_;
+    iMetaDataFd_ = rhs.iMetaDataFd_;
+    iMetaDataOffset_ = rhs.iMetaDataOffset_;
+    iMetaDataSize_ = rhs.iMetaDataSize_;
+    mDisplayStatus_ = rhs.mDisplayStatus_;
+    iRotation_ = rhs.iRotation_;
+    mIsFbcdFormat_ = rhs.mIsFbcdFormat_;
     return *this;
   };
 };
 
 struct HwPqPreInfo{
+  bool mHasVdppInfo_;
+  uint8_t* pHistData;
+  bool mHasAipqSdInfo_;
+  float mfSDCurrTypeScores[3];
+  float mfSDCurrSceneContents[5];
   int mVdppRunMode_;
-  // TO ADD
+  int reserve1[4];
 };
 #endif
 
