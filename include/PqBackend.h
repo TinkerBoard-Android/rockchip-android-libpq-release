@@ -35,7 +35,7 @@ public:
   int DeInit();
   int InitPq(const PqContext &ctx);
   int QueueCtxAndRun(const PqContext &ctx);
-  int QueueCtxAndRunAsync(const PqContext &ctx, int *outFence);
+  int QueueCtxAndRunAsync(const PqContext &ctx, int *outFence, int acquireFence = -1);
   int setAcmEnable(bool enable);
   bool getAcmEnable();
   int setDciEnable(bool enable);

@@ -38,7 +38,7 @@ public:
     ~rkpq();
     bool init(uint32_t src_width, uint32_t src_height, uint32_t* src_width_stride, uint32_t dst_width, uint32_t dst_height, 
         uint32_t alignment, uint32_t src_pix_format, uint32_t src_color_space, uint32_t dst_pix_format, uint32_t dst_color_space, uint32_t flag);
-    bool dopq(uint32_t src_fd, uint32_t dst_fd, uint32_t mode);
+    bool dopq(uint32_t src_fd, uint32_t dst_fd, uint32_t mode, uint32_t src_buffer_id = 0, uint32_t dst_buffer_id = 0);
 #ifdef USE_LIBPQ_HWPQ
     bool dohwpq(HwPqImageInfo src, HwPqImageInfo dst, HwPqPreInfo preInfo);
     bool aipqInit();

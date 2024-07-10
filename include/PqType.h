@@ -30,7 +30,7 @@
 namespace android {
 
 #define PQ_MAGIC 0x83991906
-#define PQ_VERSION "Pq-1.2.36"
+#define PQ_VERSION "Pq-1.2.37"
 #define PQ_VERSION_NAME "vendor.tvinput.rkpq.version"
 #define PQ_DEBUG_NAME "vendor.tvinput.rkpq.log"
 #define PROPERTY_MEAN_LUMA "vendor.tvinput.rkpq.mean.luma"
@@ -360,6 +360,7 @@ public:
 #endif
   int iFenceTimeline_;
   UniqueFd ufCurrentFinishFence_;
+  UniqueFd ufAcquireFence_;
 
   PqBackendContext(const PqContext ac):
     mMagic_(ac.mMagic_),
