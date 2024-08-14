@@ -61,6 +61,8 @@ public:
   int RunHwPqAsync(int *releaseFence, int acquireFence = -1);
   // get luma avg
   int getLumaAvg(const HwPqImageInfo &src, int *releaseFence);
+  // Query pq info
+  int Query(const HwPqImageInfo &src, HwPqImageInfo &dst, bool *needAllocNewBuffer);
 #endif
 
 private:
@@ -85,8 +87,6 @@ private:
   int VerifyHwPqSrcInfo(PqContext &ctx, const HwPqImageInfo &src);
   // Verify hwpq dst info
   int VerifyHwPqDstInfo(PqContext &ctx, const HwPqImageInfo &dst);
-  // Query pq info
-  int Query(PqContext &ctx, const HwPqImageInfo &src, HwPqImageInfo &dst, bool *needAllocNewBuffer);
   // Verify vdpp work mode
   int VerifyVdppWorkMode(const HwPqImageInfo &src);
   // Parse Hwpq Meta data

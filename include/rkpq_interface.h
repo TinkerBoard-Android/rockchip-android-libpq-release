@@ -6,6 +6,7 @@ namespace android {
 
 #define PQ_CONFIG_PATH "/data/vendor/rkalgo/pq_config.json"
 #define AIPQ_CONFIG_PATH  "/data/vendor/rkalgo/aipq_config.json"
+#define VOP_BASE_CONFIG_PATH  "/vendor/etc/vop_base_config.json"
 #define PQ_DUMP_IN_PATH_PREFIX "/data/vendor/rkalgo/pq_dump_in"
 #define PQ_DUMP_OUT_PATH_PREFIX "/data/vendor/rkalgo/pq_dump_out"
 

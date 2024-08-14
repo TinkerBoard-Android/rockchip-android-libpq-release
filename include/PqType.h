@@ -30,7 +30,7 @@
 namespace android {
 
 #define PQ_MAGIC 0x83991906
-#define PQ_VERSION "Pq-1.2.37"
+#define PQ_VERSION "Pq-1.2.38"
 #define PQ_VERSION_NAME "vendor.tvinput.rkpq.version"
 #define PQ_DEBUG_NAME "vendor.tvinput.rkpq.log"
 #define PROPERTY_MEAN_LUMA "vendor.tvinput.rkpq.mean.luma"
@@ -117,7 +117,7 @@ public:
   };
 };
 
-class DisplayStatus{
+class HwpqDisplayStatus{
 public:
   struct LayerBufferInfo{
     PqRect intRect_;// 预处理（合成/缩放）后的目标图像区域
@@ -176,30 +176,6 @@ public:
   bool mIsLowLatency_ = true;
   uint32_t reserve[4];//预留参数
   std::map<int,std::vector<uint8_t>> miscInfo_;//预留其他复杂属性位置，属性ID+属性数据
-  // DisplayStatus() = default;
-  // DisplayStatus(const DisplayStatus& rhs){
-
-  //   mIsLowLatency_          = rhs.mIsLowLatency_;
-  // };
-
-  // DisplayStatus& operator=(const DisplayStatus& rhs){
-  //   iGpuVideoLayerWidth_    = rhs.iGpuVideoLayerWidth_;
-  //   iGpuVideoLayerHeight_   = rhs.iGpuVideoLayerHeight_;
-  //   iGpuDisplayWidth_       = rhs.iGpuDisplayWidth_;
-  //   iGpuDisplayHeight_      = rhs.iGpuDisplayHeight_;
-  //   mHasGpuOverlay_         = rhs.mHasGpuOverlay_;
-
-  //   iVopLayerInWidth_       = rhs.iVopLayerInWidth_;
-  //   iVopLayerInHeight_      = rhs.iVopLayerInHeight_;
-  //   iVopLayerOutWidth_      = rhs.iVopLayerOutWidth_;
-  //   iVopLayerOutHeight_     = rhs.iVopLayerOutHeight_;
-  //   iVopPostWidth_          = rhs.iVopPostWidth_;
-  //   iVopPostHeight_         = rhs.iVopPostHeight_;
-  //   mHasVopOverlay_         = rhs.mHasVopOverlay_;
-
-  //   mIsLowLatency_          = rhs.mIsLowLatency_;
-  //   return *this;
-  // };
 };
 
 class PqBufferInfo{
@@ -284,7 +260,7 @@ public:
   int iMetaDataFd_;
   int64_t iMetaDataOffset_;
   int64_t iMetaDataSize_;
-  std::shared_ptr<android::DisplayStatus> mDisplayStatus_;
+  std::shared_ptr<android::HwpqDisplayStatus> mDisplayStatus_;
   int iRotation_;
   bool mIsFbcdFormat_;
   HwPqImageInfo() = default;
@@ -321,13 +297,15 @@ public:
 };
 
 struct HwPqPreInfo{
-  bool mHasVdppInfo_;
   uint8_t* pHistData;
-  bool mHasAipqSdInfo_;
-  float mfSDCurrTypeScores[3];
-  float mfSDCurrSceneContents[5];
+  uint16_t mHistDataSize;
+  uint8_t* pPqCfgData;
+  uint16_t mPqCfgDataSize;
   int mVdppRunMode_;
-  int reserve1[4];
+  bool mHasVdppInfo_;
+  bool mHasAipqSdInfo_;
+  bool mIsHdr_;
+  uint8_t reserve1[64];
 };
 #endif
 
