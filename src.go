@@ -3,7 +3,6 @@ package libpq
 import (
     "android/soong/android"
     "android/soong/cc"
-    "fmt"
     "strings"
 )
 
@@ -13,7 +12,6 @@ var SUPPORT_TARGET_PLATFORM = [...]string{
 }
 
 func init() {
-    fmt.Println("libpq want to conditional Compile")
     android.RegisterModuleType("cc_libpq_prebuilt_library", libpqFactory)
 }
 
@@ -46,11 +44,9 @@ func checkEnabled(ctx android.LoadHookContext) bool {
     var soc string = getTargetSoc(ctx)
     for i := 0; i < len(SUPPORT_TARGET_PLATFORM); i++ {
         if (strings.EqualFold(SUPPORT_TARGET_PLATFORM[i], soc)) {
-            fmt.Println("libpq enabled on " + soc)
             return true
         }
     }
-    fmt.Println("libpq disabled on " + soc)
     return false
 }
 
@@ -67,6 +63,9 @@ func getlibpqLibrary(ctx android.LoadHookContext, arch string) ([]string) {
 }
 
 func getTargetSoc(ctx android.LoadHookContext) (string) {
-    var target_board_platform string = strings.ToUpper(ctx.AConfig().Getenv("TARGET_BOARD_PLATFORM"))
-    return target_board_platform
+    var platform string = strings.ToUpper(ctx.AConfig().Getenv("TARGET_BOARD_PLATFORM"))
+    if(platform == "") {
+        platform = strings.ToUpper(ctx.Config().VendorConfig("core_rockchip").String("platform"))
+    }
+    return platform
 }

@@ -3,12 +3,10 @@ package pq_init
 import (
     "android/soong/android"
     "android/soong/cc"
-    "fmt"
     "strings"
 )
 
 func init() {
-    fmt.Println("pq_init want to conditional Compile")
     android.RegisterModuleType("cc_pq_init", pqInitFactory)
 }
 
@@ -19,7 +17,6 @@ func pqInitFactory() (android.Module) {
 }
 
 func pqInitDefaults(ctx android.LoadHookContext) {
-    fmt.Println("pq_init_defaults pqInitDefaults")
     type props struct {
         Include_dirs []string
     }
@@ -36,6 +33,9 @@ func getIncludeDirs(ctx android.BaseContext) ([]string) {
 }
 
 func getTargetSoc(ctx android.BaseContext) (string) {
-    var target_board_platform string = strings.ToLower(ctx.AConfig().Getenv("TARGET_BOARD_PLATFORM"))
-    return target_board_platform
+    var platform string = strings.ToLower(ctx.AConfig().Getenv("TARGET_BOARD_PLATFORM"))
+    if(platform == "") {
+        platform = strings.ToLower(ctx.Config().VendorConfig("core_rockchip").String("platform"))
+    }
+    return platform
 }
