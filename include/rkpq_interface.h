@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mutex>
 #include <rkpq.h>
 
 namespace android {
@@ -61,8 +62,9 @@ public:
     int setSharpEnable(bool enable);
     bool getSharpEnable();
     int updatePqConfig(const char* path);
-    bool aipqInit();
-    bool doaipq(HwPqImageInfo *src, HwPqImageInfo *dst, uint8_t* pHistBuf, float* results);
+    bool aipqInit(int fps);
+    bool doaipq(HwPqImageInfo *src, HwPqImageInfo *dst, uint8_t* pHistBuf,
+        float* results, uint8_t* outputNum, bool* renderIntegerFrame);
     void setHwPqMeta(buffer_handle_t buffer, int64_t size, int64_t offset,
         void *dciInfo, uint32_t sceneSize, void* sceneData);
 private:

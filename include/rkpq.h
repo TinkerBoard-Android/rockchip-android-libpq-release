@@ -41,8 +41,9 @@ public:
     bool dopq(uint32_t src_fd, uint32_t dst_fd, uint32_t mode, uint32_t src_buffer_id = 0, uint32_t dst_buffer_id = 0);
 #ifdef USE_LIBPQ_HWPQ
     bool dohwpq(HwPqImageInfo src, HwPqImageInfo dst, HwPqPreInfo preInfo);
-    bool aipqInit();
-    bool doaipq(HwPqImageInfo *src, HwPqImageInfo *dst, uint8_t* pHistBuf, float* results);
+    bool aipqInit(int fps);
+    bool doaipq(HwPqImageInfo *src, HwPqImageInfo *dst, uint8_t* pHistBuf,
+        float* results, uint8_t* outputNum, bool* renderIntegerFrame);
     void setHwPqMeta(buffer_handle_t buffer, int64_t size, int64_t offset,
         void *dciInfo, uint32_t sceneSize, void* sceneData);
 #endif
