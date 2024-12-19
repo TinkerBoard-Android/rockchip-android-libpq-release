@@ -32,11 +32,13 @@ func libpqPrebuiltLibrary(ctx android.LoadHookContext) {
                 Srcs []string
             }
         }
+        Shared_libs []string
     }
     p := &props{}
 
     p.Multilib.Lib64.Srcs = getlibpqLibrary(ctx, "arm64")
     p.Multilib.Lib32.Srcs = getlibpqLibrary(ctx, "arm")
+    p.Shared_libs = getSharedLibrary(ctx);
     ctx.AppendProperties(p)
 }
 
@@ -68,4 +70,17 @@ func getTargetSoc(ctx android.LoadHookContext) (string) {
         platform = strings.ToUpper(ctx.Config().VendorConfig("core_rockchip").String("platform"))
     }
     return platform
+}
+
+func getSharedLibrary(ctx android.LoadHookContext) ([]string) {
+    var libs []string
+    var soc string = getTargetSoc(ctx)
+    if(strings.EqualFold(soc, "RK3576")) {
+        libs = append(libs,"librkswpq")
+        libs = append(libs,"librkhwpq")
+        libs = append(libs,"libvdpp")
+    } else if (strings.EqualFold(soc, "RK3588")) {
+        libs = append(libs,"librkswpq")
+    }
+    return libs
 }
