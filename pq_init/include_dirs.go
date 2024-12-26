@@ -19,9 +19,11 @@ func pqInitFactory() (android.Module) {
 func pqInitDefaults(ctx android.LoadHookContext) {
     type props struct {
         Include_dirs []string
+        Cflags []string
     }
     p := &props{}
     p.Include_dirs = getIncludeDirs(ctx)
+    p.Cflags = getCflags(ctx)
     ctx.AppendProperties(p)
 }
 
@@ -38,4 +40,13 @@ func getTargetSoc(ctx android.BaseContext) (string) {
         platform = strings.ToLower(ctx.Config().VendorConfig("core_rockchip").String("platform"))
     }
     return platform
+}
+
+func getCflags(ctx android.BaseContext) ([]string) {
+    var cppflags []string
+    var soc string = getTargetSoc(ctx)
+    if(strings.EqualFold(soc, "rk3576")) {
+        cppflags = append(cppflags,"-DUSE_LIBPQ_HWPQ")
+    }
+    return cppflags
 }

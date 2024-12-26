@@ -67,6 +67,7 @@ public:
         float* results, uint8_t* outputNum, bool* renderIntegerFrame);
     void setHwPqMeta(buffer_handle_t buffer, int64_t size, int64_t offset,
         void *dciInfo, uint32_t sceneSize, void* sceneData);
+    bool buildCache();
 private:
     rk_hwpq_cfg hwpq_cfg;
     rk_hwpq_reg hwpq_reg;

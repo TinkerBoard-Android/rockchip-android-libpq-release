@@ -12,7 +12,9 @@ ifneq (,$(filter rk3576, $(strip $(TARGET_BOARD_PLATFORM))))
     PRODUCT_PACKAGES += \
         librkhwpq \
         libvdpp \
-        librkswpq
+        librkswpq \
+        pq_init \
+        pq_init_32
 endif
 
 # SELinux配置

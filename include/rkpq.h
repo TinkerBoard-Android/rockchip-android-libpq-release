@@ -46,6 +46,7 @@ public:
         float* results, uint8_t* outputNum, bool* renderIntegerFrame);
     void setHwPqMeta(buffer_handle_t buffer, int64_t size, int64_t offset,
         void *dciInfo, uint32_t sceneSize, void* sceneData);
+    bool buildCache();
 #endif
     int setDstColorSpace(uint32_t plane_id, uint32_t color_space);
     int getResolutionInfo(uint32_t* width, uint32_t* height);

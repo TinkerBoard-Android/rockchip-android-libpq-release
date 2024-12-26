@@ -30,6 +30,10 @@ using namespace android;
 
 int main() {
     rkpq* pq = new rkpq();
+#ifdef USE_LIBPQ_HWPQ
+    bool ret = pq->buildCache();
+    LOGD("pq_init buildCache ret %d ", ret);
+#else
     uint32_t width_stride[3];
     for (int i = 0; i < 3; i++) {
       width_stride[i] = 0;
@@ -38,6 +42,7 @@ int main() {
         RKPQ_IMG_FMT_RGBA, RKPQ_CLR_SPC_RGB_FULL, RKPQ_IMG_FMT_NV24, RKPQ_CLR_SPC_YUV_601_FULL,
         RKPQ_FLAG_CALC_MEAN_LUMA | RKPQ_FLAG_HIGH_PERFORM);
     LOGD("pq_init ret %d ", ret);
+#endif
     delete(pq);
     return 0;
 }

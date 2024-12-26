@@ -24,6 +24,7 @@ cc_binary {
     defaults: [
         "cc_pq_init_defaults"
     ],
+    compile_multilib: "64",
     init_rc: ["init.pq-init.rc"],
     vendor: true,
     srcs: [
@@ -39,3 +40,26 @@ cc_binary {
         "hardware/rockchip/libpq/include/",
     ],
 }
+
+cc_binary {
+    name: "pq_init_32",
+    defaults: [
+        "cc_pq_init_defaults"
+    ],
+    compile_multilib: "32",
+    init_rc: ["init.pq-init-32.rc"],
+    vendor: true,
+    srcs: [
+        "main.cpp",
+    ],
+    shared_libs: [
+        "libutils",
+        "libcutils",
+        "liblog",
+        "libpq",
+    ],
+    include_dirs: [
+        "hardware/rockchip/libpq/include/",
+    ],
+}
+
