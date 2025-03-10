@@ -42,12 +42,16 @@ class PqWorker : public Worker {
   int setSharpEnable(bool enable);
   bool getSharpEnable();
   int updatePqConfig(const char* path);
+#ifdef USE_LIBPQ_HWPQ
+  int getHwPqRegConfig(rk_hwpq_reg *reg);
+#endif
 
   protected:
   void Routine() override;
   int PqRun(std::shared_ptr<PqBackendContext> abCtx);
   int SignalFinishFence(std::shared_ptr<PqBackendContext> abCtx);
   int PqProcess(std::shared_ptr<PqBackendContext> abCtx);
+  void InitPQBackend(std::shared_ptr<PqBackendContext> abCtx);
   private:
   std::queue<std::shared_ptr<PqBackendContext>> abCtxQueue_;
   char cFenceName_[50];

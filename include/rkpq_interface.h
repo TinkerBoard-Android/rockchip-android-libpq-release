@@ -68,6 +68,7 @@ public:
     void setHwPqMeta(buffer_handle_t buffer, int64_t size, int64_t offset,
         void *dciInfo, uint32_t sceneSize, void* sceneData);
     bool buildCache();
+    int getHwPqRegConfig(rk_hwpq_reg *reg);
 private:
     rk_hwpq_cfg hwpq_cfg;
     rk_hwpq_reg hwpq_reg;

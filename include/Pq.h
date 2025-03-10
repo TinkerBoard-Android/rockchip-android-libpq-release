@@ -63,6 +63,8 @@ public:
   int getLumaAvg(const HwPqImageInfo &src, int *releaseFence);
   // Query pq info
   int Query(const HwPqImageInfo &src, HwPqImageInfo &dst, bool *needAllocNewBuffer);
+  // Get hwpq reg config
+  int getHwPqRegConfig(rk_hwpq_reg *reg);
 #endif
 
 private:

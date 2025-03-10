@@ -45,6 +45,7 @@ public:
   int updatePqConfig(const char* path);
 #ifdef USE_LIBPQ_HWPQ
   int getLumaAvg(const PqContext &ctx, int *releaseFence);
+  int getHwPqRegConfig(rk_hwpq_reg *reg);
 #endif
 private:
   bool mInit_;

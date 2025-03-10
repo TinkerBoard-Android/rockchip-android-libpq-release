@@ -7,7 +7,7 @@ on property:sys.rk.auth.aipq.success=1
 
 service pq-init /vendor/bin/pq_init
     class hal
-    user system
+    user root
     group system
     oneshot
     disabled
