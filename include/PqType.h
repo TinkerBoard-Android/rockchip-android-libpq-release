@@ -30,7 +30,7 @@
 namespace android {
 
 #define PQ_MAGIC 0x83991906
-#define PQ_VERSION "Pq-1.2.41"
+#define PQ_VERSION "Pq-1.2.42"
 #define PQ_VERSION_NAME "vendor.tvinput.rkpq.version"
 #define PQ_DEBUG_NAME "vendor.tvinput.rkpq.log"
 #define PROPERTY_MEAN_LUMA "vendor.tvinput.rkpq.mean.luma"
