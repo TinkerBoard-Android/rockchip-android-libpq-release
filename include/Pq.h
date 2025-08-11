@@ -18,6 +18,7 @@
 #include "autolock.h"
 #include "PqType.h"
 #include "PqBackend.h"
+#include "rkpq.h"
 
 namespace android {
 
@@ -50,6 +51,9 @@ public:
   int setSharpEnable(bool enable);
   bool getSharpEnable();
   int updatePqConfig(const char* path);
+  uint32_t getDimmingSize(const uint32_t crtc_id);
+  int getDimmingConfig(const uint32_t crtc_id, uint8_t* uSpiBuffAddr, uint32_t* uSpiProtLength);
+  int getDimmingConfig(const PqImageInfo &src, uint8_t* uSpiBuffAddr, uint32_t* uSpiProtLength);
 #ifdef USE_LIBPQ_HWPQ
   // Set hwpq src-image info
   int SetHwPqSrcImage(const HwPqImageInfo &src, HwPqImageInfo &dst, bool *needAllocNewBuffer);
@@ -99,5 +103,7 @@ private:
   PqBackend mPqBackend_;
   PqContext mPqContext_;
   mutable pthread_mutex_t mLock_;
+  std::unique_ptr<rkpq> mRkpq_;
+  bool mRkpqInited_;
 };
 } //namespace android

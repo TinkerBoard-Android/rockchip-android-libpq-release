@@ -1,7 +1,10 @@
 #pragma once
 
 #include <mutex>
-#include <rkpq.h>
+#include <system/window.h>
+#include "rkpq_api.h"
+#include "pq_config.h"
+#include "PqType.h"
 
 namespace android {
 
@@ -36,8 +39,7 @@ public:
     ~RkPqInterface3588();
     bool init(uint32_t src_width, uint32_t src_height, uint32_t* src_width_stride, uint32_t dst_width, uint32_t dst_height, 
         uint32_t alignment, uint32_t src_pix_format, uint32_t src_color_space, uint32_t dst_pix_format, uint32_t dst_color_space, uint32_t flag);
-    bool dopq(uint32_t src_fd, uint32_t dst_fd, uint32_t mode,
-        uint32_t src_buffer_id = 0, uint32_t dst_buffer_id = 0);
+    bool dopq(uint32_t src_fd, uint32_t dst_fd, uint32_t mode, uint32_t src_buffer_id = 0, uint32_t dst_buffer_id = 0);
     int setAcmEnable(bool enable);
     bool getAcmEnable();
     int setDciEnable(bool enable);
@@ -45,6 +47,44 @@ public:
     int setSharpEnable(bool enable);
     bool getSharpEnable();
     int updatePqConfig(const char* path);
+    void updateRKPQProcParams(rkpq_proc_params* params);
+    bool localDimmingInit(uint32_t src_width, uint32_t src_height, uint32_t* src_width_stride,
+        uint32_t dst_width, uint32_t dst_height, uint32_t alignment, uint32_t src_pix_format, uint32_t src_color_space,
+        uint32_t dst_pix_format, uint32_t dst_color_space, uint32_t crtc_id);
+    bool doLocalDimming(PqImageInfo src, PqImageInfo dst, bool enablePQ);
+
+private:
+    pq_config* pq_config_;
+    rkpq_context pqCxt_;
+    rkpq_proc_params* pqProcParams_;
+    int pq_timeline;
+    int pq_index_;
+    pthread_mutex_t mLock_;
+    uint32_t src_width_;
+    uint32_t src_height_;
+    uint32_t dst_width_;
+    uint32_t dst_height_;
+    int src_pix_format_;
+    int dst_pix_format_;
+    int brightness_bpc_ = 0;
+    int brightness_max_ = 0;
+    int brightness_min_ = 0;
+    int hzone_num_ = 0;
+    int vzone_num_ = 0;
+    int zone_max_ = 0;
+    int magic_num_ = 0;
+    size_t frameSize_;
+    rkpq_csc_cfg *pCscConfig;
+    rkpq_csc_cfg *pCscConfig1;
+    rkpq_dci_cfg *pDciConfig;
+    rkpq_acm_cfg *pAcmConfig;
+    rkpq_zme_cfg *pZmeConfig;
+    rkpq_shp_cfg *pShpConfig;
+    rkpq_sd_cfg  *pSDConfig;
+    rkpq_sr_cfg  *pSRConfig;
+    rkpq_dci_acm_cfg *pDciAcmConfig;
+    rkpq_ld_cfg *pLdConfig;
+    int pipeline_mode;
 };
 
 #ifdef USE_LIBPQ_HWPQ

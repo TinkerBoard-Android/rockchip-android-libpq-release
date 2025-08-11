@@ -21,15 +21,16 @@
 #include "rkhwpq_api.h"
 #endif
 #include "PqType.h"
+#include "rkpq_interface.h"
 
 namespace android {
 
 typedef enum _rkpq_mode
 {
-	PQ_NORMAL = 1,
-	PQ_CACL_LUMA = 2,
-	PQ_LF_RANGE = 4,
-	PQ_IEP = 8,
+    PQ_NORMAL = 1,
+    PQ_CACL_LUMA = 2,
+    PQ_LF_RANGE = 4,
+    PQ_IEP = 8,
 } rkpq_mode;
 
 class rkpq {
@@ -37,7 +38,8 @@ public:
     rkpq();
     ~rkpq();
     bool init(uint32_t src_width, uint32_t src_height, uint32_t* src_width_stride, uint32_t dst_width, uint32_t dst_height, 
-        uint32_t alignment, uint32_t src_pix_format, uint32_t src_color_space, uint32_t dst_pix_format, uint32_t dst_color_space, uint32_t flag);
+        uint32_t alignment, uint32_t src_pix_format, uint32_t src_color_space, uint32_t dst_pix_format, uint32_t dst_color_space,
+        uint32_t flag);
     bool dopq(uint32_t src_fd, uint32_t dst_fd, uint32_t mode, uint32_t src_buffer_id = 0, uint32_t dst_buffer_id = 0);
 #ifdef USE_LIBPQ_HWPQ
     bool dohwpq(HwPqImageInfo src, HwPqImageInfo dst, HwPqPreInfo preInfo);
@@ -58,6 +60,13 @@ public:
     int setSharpEnable(bool enable);
     bool getSharpEnable();
     int updatePqConfig(const char* path);
+    bool localDimmingInit(uint32_t src_width, uint32_t src_height, uint32_t* src_width_stride,
+        uint32_t dst_width, uint32_t dst_height, uint32_t alignment, uint32_t src_pix_format, uint32_t src_color_space,
+        uint32_t dst_pix_format, uint32_t dst_color_space, uint32_t crtc_id);
+    bool doLocalDimming(PqImageInfo src, PqImageInfo dst, bool enablePQ);
+
+private:
+    RkPqInterface* mRkPqInterface;
 };
 
 }

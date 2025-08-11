@@ -58,5 +58,6 @@ class PqWorker : public Worker {
   int iTimelineFd_;
   int iTimeline_;
   int iCurrentTimeline_;
+  int iPqPipelineMode_;
 };
 } //namespace android

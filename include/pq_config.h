@@ -1,5 +1,15 @@
+#pragma once
+
+#ifdef __cplusplus
+namespace android {
+#endif
+
 #define HIGH_QUALITY "HIGH_QUALITY_MODE"
 #define LOW_LATENCY "LOW_LATENCY_MODE"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 typedef struct {
     bool cscEnable;
@@ -121,3 +131,11 @@ typedef struct {
 typedef struct {
     pq_tuning_param pq_tuning_param;
 } pq_config;
+
+#ifdef __cplusplus
+}
+#endif
+
+#ifdef __cplusplus
+} // namespace android
+#endif

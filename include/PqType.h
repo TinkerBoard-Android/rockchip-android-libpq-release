@@ -30,7 +30,7 @@
 namespace android {
 
 #define PQ_MAGIC 0x83991906
-#define PQ_VERSION "Pq-1.2.42"
+#define PQ_VERSION "Pq-1.2.43"
 #define PQ_VERSION_NAME "vendor.tvinput.rkpq.version"
 #define PQ_DEBUG_NAME "vendor.tvinput.rkpq.log"
 #define PROPERTY_MEAN_LUMA "vendor.tvinput.rkpq.mean.luma"
@@ -232,17 +232,26 @@ public:
   PqRect mCrop_;
   UniqueFd mAcquireFence_;
   bool mValid;
+  uint8_t* uSpiBuffAddr;
+  uint32_t* uSpiProtLength;
+  uint32_t uCrtcId;
   PqImageInfo() = default;
   PqImageInfo(const PqImageInfo& rhs){
     mBufferInfo_ = rhs.mBufferInfo_;
     mCrop_ = rhs.mCrop_;
     mAcquireFence_ = rhs.mAcquireFence_.Dup();
+    uSpiBuffAddr = rhs.uSpiBuffAddr;
+    uSpiProtLength = rhs.uSpiProtLength;
+    uCrtcId = rhs.uCrtcId;
   };
 
   PqImageInfo& operator=(const PqImageInfo& rhs){
     mBufferInfo_ = rhs.mBufferInfo_;
     mCrop_ = rhs.mCrop_;
     mAcquireFence_ = rhs.mAcquireFence_.Dup();
+    uSpiBuffAddr = rhs.uSpiBuffAddr;
+    uSpiProtLength = rhs.uSpiProtLength;
+    uCrtcId = rhs.uCrtcId;
     return *this;
   };
 };
